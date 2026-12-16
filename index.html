@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sana bir mektup var 💌</title>
+<title>Duygu, sana bir mektup var 💌</title>
 <meta name="description" content="Açmak için dokun.">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Sana bir mektup var 💌">
+<meta property="og:title" content="Duygu, sana bir mektup var 💌">
 <meta property="og:description" content="Açmak için dokun.">
-<meta property="og:url" content="https://memedem1n.github.io/seni-seviyorum/">
-<meta property="og:image" content="https://memedem1n.github.io/seni-seviyorum/og.png">
+<meta property="og:url" content="https://memedem1n.github.io/sinan3duygu/">
+<meta property="og:image" content="https://memedem1n.github.io/sinan3duygu/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -80,17 +80,26 @@
     padding:0 18px;z-index:2;
   }
   .big{
-    font-weight:700;line-height:1;
+    display:inline-block;padding:0 .12em;
+    font-weight:700;line-height:1.05;
     font-size:clamp(44px,11vw,88px);
-    opacity:0;transform:translateY(14px) scale(.94);
-    transition:opacity 1.8s ease, transform 1.8s cubic-bezier(.2,.8,.2,1);
+    opacity:0;
+    clip-path:inset(-40% 108% -40% -8%);
+    transition:opacity .4s ease;
     background:linear-gradient(100deg,#ff8fa5 0%,#fff 22%,#ff3f63 45%,#fff 68%,#ff8fa5 90%);
     background-size:220% 100%;
     -webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 0 16px rgba(255,36,72,.6));
     animation:shimmer 5s linear infinite;
   }
-  .caption.final .big{opacity:1;transform:none}
+  .caption.final .big{opacity:1}
+  .sig{
+    font-weight:500;font-size:clamp(19px,4.4vw,25px);color:rgba(255,196,208,.6);
+    margin-top:.35em;opacity:0;transform:translateY(6px);
+    transition:opacity 1.6s ease 2.4s, transform 1.6s ease 2.4s;
+  }
+  .sig svg{width:.72em;height:auto;vertical-align:-.04em;margin:0 .12em;filter:drop-shadow(0 0 6px rgba(255,36,72,.7))}
+  .caption.final .sig{opacity:1;transform:none}
   @keyframes shimmer{to{background-position:-220% 0}}
   .small{
     font-weight:500;
@@ -211,7 +220,7 @@
 </style>
 </head>
 <body>
-<h1 class="sr">136 dilde seni seviyorum</h1>
+<h1 class="sr">136 dilde özür diliyorum</h1>
 <div class="room" aria-hidden="true"></div>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="bloom" id="bloom" aria-hidden="true"></div>
@@ -221,14 +230,15 @@
 </div>
 
 <div class="caption" id="caption">
-  <p class="big" id="big">Seni seviyorum</p>
+  <p class="big" id="big">Özür diliyorum</p>
   <p class="small" id="small" aria-live="polite"></p>
+  <p class="sig">Sinan<svg viewBox="0 0 24 24" aria-label="kalp"><path fill="#ff2448" d="M12 21s-7.5-4.6-10-9.3C.4 8.5 2.2 4.5 6 4.5c2.3 0 3.7 1.3 4.5 2.6.3.5.7.5 1 0 .8-1.3 2.2-2.6 4.5-2.6 3.8 0 5.6 4 4 7.2C19.5 16.4 12 21 12 21z"/></svg><span id="sigName">Duygu</span></p>
 </div>
 <button id="again" type="button" hidden>Baştan izle</button>
 <div class="tip" id="tip"></div>
 
 <section id="intro">
-  <p class="intro-line" id="introLine">Sana bir mektup var</p>
+  <p class="intro-line" id="introLine">Duygu, sana bir mektup var</p>
   <div class="env" id="env" role="button" tabindex="0" aria-label="Mektubu aç">
     <div class="env-back"></div>
     <div class="letter">
@@ -246,59 +256,59 @@
 (() => {
 "use strict";
 
-/* "I love you" in 136 languages: [language name in Turkish, phrase] */
+/* "I'm sorry" in 136 languages: [language name in Turkish, phrase] */
 const LANGS = [
-  ["Türkçe","Seni seviyorum"],["İngilizce","I love you"],["Almanca","Ich liebe dich"],
-  ["Fransızca","Je t'aime"],["İspanyolca","Te amo"],["İtalyanca","Ti amo"],
-  ["Portekizce","Eu te amo"],["Felemenkçe","Ik hou van jou"],["İsveççe","Jag älskar dig"],
-  ["Norveççe","Jeg elsker deg"],["Danca","Jeg elsker dig"],["Fince","Minä rakastan sinua"],
-  ["İzlandaca","Ég elska þig"],["Lehçe","Kocham cię"],["Çekçe","Miluji tě"],
-  ["Slovakça","Ľúbim ťa"],["Macarca","Szeretlek"],["Rumence","Te iubesc"],
-  ["Bulgarca","Обичам те"],["Rusça","Я тебя люблю"],["Ukraynaca","Я тебе кохаю"],
-  ["Belarusça","Я цябе кахаю"],["Sırpça","Волим те"],["Hırvatça","Volim te"],
-  ["Boşnakça","Volim te"],["Slovence","Ljubim te"],["Makedonca","Те сакам"],
-  ["Arnavutça","Të dua"],["Yunanca","Σ' αγαπώ"],["Litvanca","Aš tave myliu"],
-  ["Letonca","Es tevi mīlu"],["Estonca","Ma armastan sind"],["İrlandaca","Tá grá agam duit"],
-  ["Galce","Rwy'n dy garu di"],["Maltaca","Inħobbok"],["Lüksemburgca","Ech hunn dech gär"],
-  ["Katalanca","T'estimo"],["Baskça","Maite zaitut"],["Galiçyaca","Ámote"],
-  ["Arapça","أحبك"],["İbranice","אני אוהב אותך"],["Farsça","دوستت دارم"],
-  ["Urduca","میں تم سے محبت کرتا ہوں"],["Hintçe","मैं तुमसे प्यार करता हूँ"],["Bengalce","আমি তোমাকে ভালোবাসি"],
-  ["Pencapça","ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ"],["Guceratça","હું તને પ્રેમ કરું છું"],["Marathi","मी तुझ्यावर प्रेम करतो"],
-  ["Tamilce","நான் உன்னை காதலிக்கிறேன்"],["Telugu","నేను నిన్ను ప్రేమిస్తున్నాను"],["Kannada","ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ"],
-  ["Malayalam","ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു"],["Oriya","ମୁଁ ତୁମକୁ ଭଲ ପାଏ"],["Assamca","মই তোমাক ভাল পাওঁ"],
-  ["Nepalce","म तिमीलाई माया गर्छु"],["Sinhalaca","මම ඔයාට ආදරෙයි"],["Çince","我爱你"],
-  ["Kantonca","我愛你"],["Japonca","愛してる"],["Korece","사랑해"],
-  ["Vietnamca","Anh yêu em"],["Tayca","ฉันรักคุณ"],["Laoca","ຂ້ອຍຮັກເຈົ້າ"],
-  ["Khmerce","ខ្ញុំស្រឡាញ់អ្នក"],["Birmanca","ချစ်တယ်"],["Endonezce","Aku cinta kamu"],
-  ["Malayca","Saya cintakan awak"],["Filipince","Mahal kita"],["Moğolca","Би чамд хайртай"],
-  ["Gürcüce","მიყვარხარ"],["Ermenice","Ես քեզ սիրում եմ"],["Azerbaycan Türkçesi","Mən səni sevirəm"],
-  ["Kazakça","Мен сені жақсы көремін"],["Özbekçe","Men seni sevaman"],["Kırgızca","Мен сени сүйөм"],
-  ["Türkmence","Men seni söýýärin"],["Tacikçe","Ман туро дӯст медорам"],["Tatarca","Мин сине яратам"],
-  ["Başkurtça","Мин һине яратам"],["Kürtçe","Ez ji te hez dikim"],["Peştuca","زه تا سره مینه لرم"],
-  ["Svahili","Nakupenda"],["Amharca","እወድሻለሁ"],["Oromo dili","Sin jaalladha"],
-  ["Somalice","Waan ku jeclahay"],["Hausa dili","Ina son ki"],["Yoruba dili","Mo nífẹ̀ẹ́ rẹ"],
-  ["İgbo dili","A hụrụ m gị n'anya"],["Zuluca","Ngiyakuthanda"],["Xhosa dili","Ndiyakuthanda"],
-  ["Afrikaanca","Ek is lief vir jou"],["Sotho dili","Ke a o rata"],["Tsvana dili","Ke a go rata"],
-  ["Şona dili","Ndinokuda"],["Kinyarwanda","Ndagukunda"],["Kirundi","Ndagukunda"],
-  ["Luganda","Nkwagala"],["Malgaşça","Tiako ianao"],["Wolof dili","Dama la nob"],
-  ["Lingala","Nalingi yo"],["Çiçeva","Ndimakukonda"],["Maori dili","Kei te aroha au ki a koe"],
-  ["Samoa dili","Ou te alofa ia te oe"],["Tonga dili","ʻOku ou ʻofa ʻiate koe"],["Hawaii dili","Aloha au iā ʻoe"],
-  ["Fiji dili","Au domoni iko"],["Tahiti dili","Ua here vau ia oe"],["Esperanto","Mi amas vin"],
-  ["Latince","Te amo"],["Haiti Kreolü","Mwen renmen ou"],["Keçuva","Munakuyki"],
-  ["Guarani","Rohayhu"],["Aymara","Munsmawa"],["Nahuatl","Nimitztlazohtla"],
-  ["Korsikaca","Ti tengu caru"],["Faroece","Eg elski teg"],["Grönlandca","Asavakkit"],
-  ["Frizce","Ik hâld fan dy"],["İskoç Galcesi","Tha gaol agam ort"],["Bretonca","Da garout a ran"],
-  ["Oksitanca","T'aimi"],["Romanşça","Jau t'am"],["Yidiş","איך האָב דיך ליב"],
-  ["Uygurca","مەن سىزنى ياخشى كۆرىمەن"],["Sintçe","مان توسان پيار ڪريان ٿو"],["Sebuano","Gihigugma tika"],
-  ["İlokano","Ay-ayaten ka"],["Cava dili","Aku tresna marang kowe"],["Sunda dili","Abdi bogoh ka anjeun"],
-  ["Hmong dili","Kuv hlub koj"],["Tibetçe","ང་ཁྱེད་རང་ལ་དགའ་པོ་ཡོད།"],["Kuzey Samice","Mun ráhkistan du"],
-  ["Manksça","Ta graih aym ort"],["Kornişçe","My a'th kar"],["Tok Pisin","Mi laikim yu tumas"],
-  ["Twi dili","Me dɔ wo"]
+  ["Türkçe","Özür diliyorum"],["İngilizce","I'm sorry"],["Almanca","Es tut mir leid"],
+  ["Fransızca","Je suis désolé"],["İspanyolca","Lo siento"],["İtalyanca","Mi dispiace"],
+  ["Portekizce","Me desculpe"],["Felemenkçe","Het spijt me"],["İsveççe","Förlåt mig"],
+  ["Norveççe","Unnskyld"],["Danca","Undskyld"],["Fince","Olen pahoillani"],
+  ["İzlandaca","Fyrirgefðu"],["Lehçe","Przepraszam"],["Çekçe","Omlouvám se"],
+  ["Slovakça","Prepáč mi"],["Macarca","Sajnálom"],["Rumence","Îmi pare rău"],
+  ["Bulgarca","Съжалявам"],["Rusça","Прости меня"],["Ukraynaca","Вибач мені"],
+  ["Belarusça","Прабач мне"],["Sırpça","Опрости ми"],["Hırvatça","Oprosti mi"],
+  ["Boşnakça","Izvini"],["Slovence","Oprosti"],["Makedonca","Прости ми"],
+  ["Arnavutça","Më fal"],["Yunanca","Συγγνώμη"],["Litvanca","Atsiprašau"],
+  ["Letonca","Piedod"],["Estonca","Anna andeks"],["İrlandaca","Tá brón orm"],
+  ["Galce","Mae'n ddrwg gen i"],["Maltaca","Jiddispjaċini"],["Lüksemburgca","Et deet mer leed"],
+  ["Katalanca","Ho sento"],["Baskça","Barkatu"],["Galiçyaca","Síntoo"],
+  ["Arapça","أنا آسف"],["İbranice","אני מצטער"],["Farsça","متأسفم"],
+  ["Urduca","مجھے معاف کر دو"],["Hintçe","मुझे माफ़ कर दो"],["Bengalce","আমাকে ক্ষমা করো"],
+  ["Pencapça","ਮੈਨੂੰ ਮਾਫ਼ ਕਰ ਦਿਓ"],["Guceratça","મને માફ કરજો"],["Marathi","मला माफ कर"],
+  ["Tamilce","என்னை மன்னித்துவிடு"],["Telugu","నన్ను క్షమించు"],["Kannada","ನನ್ನನ್ನು ಕ್ಷಮಿಸು"],
+  ["Malayalam","എന്നോട് ക്ഷമിക്കൂ"],["Oriya","ମୋତେ କ୍ଷମା କର"],["Assamca","মোক ক্ষমা কৰা"],
+  ["Nepalce","मलाई माफ गर"],["Sinhalaca","මට සමාවෙන්න"],["Çince","对不起"],
+  ["Kantonca","對唔住"],["Japonca","ごめんね"],["Korece","미안해"],
+  ["Vietnamca","Anh xin lỗi em"],["Tayca","ขอโทษนะ"],["Laoca","ຂໍໂທດ"],
+  ["Khmerce","សុំទោស"],["Birmanca","တောင်းပန်ပါတယ်"],["Endonezce","Maafkan aku"],
+  ["Malayca","Maafkan saya"],["Filipince","Patawarin mo ako"],["Moğolca","Уучлаарай"],
+  ["Gürcüce","მაპატიე"],["Ermenice","Ներիր ինձ"],["Azerbaycan Türkçesi","Bağışla məni"],
+  ["Kazakça","Кешір мені"],["Özbekçe","Kechir meni"],["Kırgızca","Кечир мени"],
+  ["Türkmence","Bagyşla meni"],["Tacikçe","Маро бубахш"],["Tatarca","Гафу ит мине"],
+  ["Başkurtça","Ғәфү ит мине"],["Kürtçe","Min bibore"],["Peştuca","ما وبخښه"],
+  ["Svahili","Nisamehe"],["Amharca","ይቅርታ"],["Oromo dili","Dhiifama"],
+  ["Somalice","Waan ka xumahay"],["Hausa dili","Ki yi hakuri"],["Yoruba dili","Má bínú"],
+  ["İgbo dili","Gbaghara m"],["Zuluca","Ngiyaxolisa"],["Xhosa dili","Ndicela uxolo"],
+  ["Afrikaanca","Ek is jammer"],["Sotho dili","Ntshwarele"],["Tsvana dili","Intshwarele"],
+  ["Şona dili","Ndine urombo"],["Kinyarwanda","Mbabarira"],["Kirundi","Ihangane"],
+  ["Luganda","Nsonyiwa"],["Malgaşça","Miala tsiny"],["Wolof dili","Baal ma"],
+  ["Lingala","Limbisa ngai"],["Çiçeva","Pepani"],["Maori dili","Aroha mai"],
+  ["Samoa dili","Ou te faamalie atu"],["Tonga dili","Fakamolemole"],["Hawaii dili","E kala mai"],
+  ["Fiji dili","Vosoti au"],["Tahiti dili","E faaore mai"],["Esperanto","Pardonu min"],
+  ["Latince","Ignosce mihi"],["Haiti Kreolü","Padone m"],["Keçuva","Pampachaway"],
+  ["Guarani","Ñyrõ"],["Aymara","Pampachita"],["Nahuatl","Xinechtlapopolhui"],
+  ["Korsikaca","Scusami"],["Faroece","Orsaka meg"],["Grönlandca","Utoqqatserpunga"],
+  ["Frizce","It spyt my"],["İskoç Galcesi","Tha mi duilich"],["Bretonca","Ma digarezit"],
+  ["Oksitanca","Perdona-me"],["Romanşça","Perstgisai"],["Yidiş","זײַ מיר מוחל"],
+  ["Uygurca","مېنى كەچۈرۈڭ"],["Sintçe","مونکي معاف ڪر"],["Sebuano","Pasayloa ko"],
+  ["İlokano","Pakawanennak"],["Cava dili","Nyuwun pangapunten"],["Sunda dili","Hapunten"],
+  ["Hmong dili","Thov txim"],["Tibetçe","དགོངས་དག"],["Kuzey Samice","Ándagassii"],
+  ["Manksça","Leih dou"],["Kornişçe","Drog yw genev"],["Tok Pisin","Sori tru"],
+  ["Twi dili","Kafra"]
 ];
 const TOTAL = LANGS.length;
 
 const qs = new URLSearchParams(location.search);
-const NAME = (qs.get("isim") || qs.get("name") || "").trim().slice(0, 30);
+const NAME = (qs.get("isim") || qs.get("name") || "Duygu").trim().slice(0, 30);
 const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const $ = s => document.querySelector(s);
@@ -308,8 +318,8 @@ const big = $("#big"), small = $("#small"), intro = $("#intro"), env = $("#env")
 const tipEl = $("#tip"), again = $("#again");
 const bctx = bg.getContext("2d"), kctx = base.getContext("2d"), fctx = fx.getContext("2d");
 
-if (NAME) $("#introLine").textContent = NAME + ", sana bir mektup var";
-big.textContent = NAME ? "Seni seviyorum, " + NAME : "Seni seviyorum";
+$("#introLine").textContent = NAME + ", sana bir mektup var";
+$("#sigName").textContent = NAME;
 
 /* timeline (ms after the envelope is opened) */
 const OUT_START = REDUCE ? 300 : 1500;
@@ -325,6 +335,7 @@ const REDS = [[255,36,72],[236,22,58],[255,70,100],[214,16,47],[255,52,84]];
 let W, H, DPR, S, FS, LH, CX, CY, FONT;
 let words = [], poly = [], curve = [], motes = [], parts = [], twinkles = [];
 let started = false, t0 = 0, tipDone = false, done = false, nextTw = 0;
+let sweepMin = 0, sweepMax = 0, overhang = 0, revealAt = 0, lastTrail = null;
 const seen = new Set();
 const widthCache = new Map();
 
@@ -433,7 +444,7 @@ function layout() {
   bctx.setTransform(BDPR, 0, 0, BDPR, 0, 0);
   for (const c of [kctx, fctx]) c.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-  capH = Math.max(100, Math.min(160, H * 0.17));
+  capH = Math.max(125, Math.min(185, H * 0.2));
   availW = W * 0.96;
   availH = H - capH - Math.max(18, H * 0.05);
   buildAll();
@@ -543,6 +554,12 @@ function buildWords() {
   fill.forEach((w, i) => { w.t = T_FILL + FILL_DUR * Math.pow(i / fill.length, 0.62); });
 
   words = outline.concat(fill);
+  sweepMin = Infinity; sweepMax = -Infinity; overhang = 0;
+  for (const w of words) {
+    w.d2 = (w.x + w.y * 0.6) / 1.166;
+    sweepMin = Math.min(sweepMin, w.d2); sweepMax = Math.max(sweepMax, w.d2);
+  }
+  for (const o of outline) overhang = Math.max(overhang, o.w / 2);
   seen.clear();
   updateCounter();
 }
@@ -683,6 +700,72 @@ function drawBg(now, dt) {
   bctx.globalAlpha = 1;
 }
 
+/* ---------- after the heart is complete ---------- */
+const BEAT = 1350;
+/* a soft heart-shaped ring leaves the heart on every beat */
+function drawRipple(t) {
+  const since = t - T_DONE;
+  if (since < 0 || REDUCE) return;
+  const k = (since % BEAT) / 1150;
+  if (k > 1) return;
+  const e = 1 - Math.pow(1 - k, 2);
+  const sc = 1 + overhang * 0.7 / (16 * S) + 0.03 + 0.17 * e;
+  fctx.beginPath();
+  for (let i = 0; i < poly.length; i += 4) {
+    const x = CX + (poly[i][0] - CX) * sc, y = CY + (poly[i][1] - CY) * sc;
+    if (i) fctx.lineTo(x, y); else fctx.moveTo(x, y);
+  }
+  fctx.closePath();
+  fctx.lineJoin = "round";
+  fctx.lineWidth = 7; fctx.strokeStyle = `rgba(255,36,72,${0.10 * (1 - k)})`; fctx.stroke();
+  fctx.lineWidth = 1.4; fctx.strokeStyle = `rgba(255,140,165,${0.5 * (1 - k)})`; fctx.stroke();
+}
+
+/* every few seconds a band of light slides across the words */
+function drawSweep(t) {
+  const since = t - T_DONE - 2600;
+  if (since < 0 || REDUCE) return;
+  const k = (since % 7000) / 2300;
+  if (k > 1) return;
+  const bw = S * 4.5, lo = sweepMin - bw, hi = sweepMax + bw;
+  const pos = lo + (hi - lo) * k;
+  fctx.fillStyle = "#fff";
+  for (const w of words) {
+    if (w.s !== 2) continue;
+    const dist = Math.abs(w.d2 - pos);
+    if (dist > bw) continue;
+    const a = Math.pow(1 - dist / bw, 2);
+    fctx.globalCompositeOperation = "lighter";
+    fctx.globalAlpha = a * 0.35;
+    const gw = w.w + FS * 2, gh = FS * 3;
+    fctx.drawImage(GLOW, w.x - gw / 2, w.y - gh / 2, gw, gh);
+    fctx.globalCompositeOperation = "source-over";
+    fctx.globalAlpha = a * 0.9;
+    fctx.fillText(w.text, w.x, w.y);
+  }
+  fctx.globalAlpha = 1;
+}
+
+/* "Özür diliyorum" is written in from left to right, with a spark at the pen tip */
+function drawReveal(now) {
+  if (!revealAt) return;
+  const p = REDUCE ? 1 : Math.min(1, (now - revealAt) / 2400);
+  const e = 0.5 - 0.5 * Math.cos(Math.PI * p);
+  big.style.clipPath = `inset(-40% ${(108 - 116 * e).toFixed(2)}% -40% -8%)`;
+  if (p < 1) {
+    const r = big.getBoundingClientRect();
+    for (let i = 0; i < 2; i++) {
+      const [x, y] = toLocal(r.left + r.width * e, r.top + r.height * (0.3 + Math.random() * 0.45));
+      spawnDot(x, y, 10 + Math.random() * 45, 350 + Math.random() * 450, 3 + Math.random() * 5, -15);
+    }
+  } else revealAt = 0;
+}
+
+function toLocal(cx, cy) {
+  const r = heartEl.getBoundingClientRect();
+  return [(cx - r.left) * W / r.width, (cy - r.top) * H / r.height];
+}
+
 /* ---------- counter / ending ---------- */
 function updateCounter() {
   if (!done && started) small.textContent = `${seen.size} / ${TOTAL} dil`;
@@ -692,9 +775,10 @@ function finish() {
   if (!REDUCE) { heartEl.classList.add("beating"); bloom.classList.add("beating"); }
   small.classList.add("swap");
   setTimeout(() => {
-    small.textContent = `${TOTAL} dilde söyledim, hepsi senin için.`;
+    small.textContent = `${TOTAL} dilde, tek bir kalpten.`;
     small.classList.remove("swap");
     cap.classList.add("final");
+    revealAt = performance.now();
   }, 500);
   burst(CX, CY - S * 2, 1.4);
   again.hidden = false;
@@ -724,9 +808,11 @@ function frame(now) {
       burst(e.x, e.y, 1);
       bloom.classList.add("on");
     }
+    if (done) { drawRipple(t); drawSweep(t); }
     if (t > T_FILL) drawTwinkles(t);
     if (!done && t >= T_DONE) finish();
   }
+  drawReveal(now);
   drawParts(dt);
   requestAnimationFrame(frame);
 }
@@ -781,9 +867,21 @@ addEventListener("pointerdown", e => {
   }
 });
 
+function trail(cx, cy) {
+  if (REDUCE) return;
+  const [x, y] = toLocal(cx, cy);
+  if (lastTrail && Math.hypot(x - lastTrail[0], y - lastTrail[1]) < 8) return;
+  lastTrail = [x, y];
+  spawnDot(x, y, 8 + Math.random() * 30, 450 + Math.random() * 400, 2.5 + Math.random() * 4, 25);
+  if (Math.random() < 0.1) spawnHeart(x, y, 15 + Math.random() * 30, 1000, 5 + Math.random() * 4);
+}
+addEventListener("mousemove", e => trail(e.clientX, e.clientY));
+addEventListener("touchmove", e => { for (const t of e.changedTouches) trail(t.clientX, t.clientY); }, { passive: true });
+
 again.addEventListener("click", () => {
   heartEl.classList.remove("beating"); bloom.classList.remove("beating", "on");
   cap.classList.remove("final"); small.classList.remove("swap");
+  revealAt = 0; big.style.clipPath = "";
   again.classList.remove("show"); again.hidden = true;
   kctx.clearRect(0, 0, W, H);
   buildAll();
