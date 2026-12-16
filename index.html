@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sana bir mektup var 💌</title>
+<meta name="description" content="Açmak için dokun.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sana bir mektup var 💌">
+<meta property="og:description" content="Açmak için dokun.">
+<meta property="og:url" content="https://memedem1n.github.io/seni-seviyorum/">
+<meta property="og:image" content="https://memedem1n.github.io/seni-seviyorum/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff2448' d='M12 21s-7.5-4.6-10-9.3C.4 8.5 2.2 4.5 6 4.5c2.3 0 3.7 1.3 4.5 2.6.3.5.7.5 1 0 .8-1.3 2.2-2.6 4.5-2.6 3.8 0 5.6 4 4 7.2C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#ff2448;
+    --spark:#fff3f5;
+    --blush:#ffc4d0;
+    --paper:#f8e9ee;
+    --paper-2:#efd3dc;
+    --paper-3:#dcb4c0;
+    --seal:#a3122b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;overflow:hidden}
+  body{
+    color:var(--spark);
+    font-family:"Caveat","Segoe Print","Bradley Hand",cursive;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+    -webkit-user-select:none;user-select:none;
+  }
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* dark room with a red lamp on the left, like the video */
+  .room{
+    position:fixed;inset:0;
+    background:
+      radial-gradient(110% 75% at -10% 55%, rgba(170,8,40,.26), transparent 58%),
+      radial-gradient(80% 60% at 110% 105%, rgba(80,20,150,.2), transparent 60%),
+      #000;
+  }
+  canvas{position:fixed;inset:0;display:block}
+  #heart{position:fixed;inset:0;will-change:transform}
+  #heart canvas{position:absolute;inset:0}
+
+  .bloom{
+    position:fixed;pointer-events:none;border-radius:50%;
+    background:radial-gradient(closest-side, rgba(255,25,70,.30), rgba(255,25,70,.09) 55%, transparent);
+    opacity:0;transition:opacity 2.5s ease;
+  }
+  .bloom.on{opacity:1}
+  @keyframes beat{
+    0%{transform:scale(1)}
+    12%{transform:scale(1.045)}
+    24%{transform:scale(1)}
+    36%{transform:scale(1.028)}
+    60%,100%{transform:scale(1)}
+  }
+  @keyframes bloombeat{
+    0%{transform:scale(1);opacity:1}
+    12%{transform:scale(1.12);opacity:1}
+    24%{transform:scale(1);opacity:.8}
+    36%{transform:scale(1.07);opacity:.95}
+    60%,100%{transform:scale(1);opacity:.75}
+  }
+  #heart.beating{animation:beat 1.35s ease-in-out infinite}
+  .bloom.beating{animation:bloombeat 1.35s ease-in-out infinite}
+
+  /* caption under the heart */
+  .caption{
+    position:fixed;left:0;right:0;text-align:center;pointer-events:none;
+    padding:0 18px;z-index:2;
+  }
+  .big{
+    font-weight:700;line-height:1;
+    font-size:clamp(44px,11vw,88px);
+    opacity:0;transform:translateY(14px) scale(.94);
+    transition:opacity 1.8s ease, transform 1.8s cubic-bezier(.2,.8,.2,1);
+    background:linear-gradient(100deg,#ff8fa5 0%,#fff 22%,#ff3f63 45%,#fff 68%,#ff8fa5 90%);
+    background-size:220% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 16px rgba(255,36,72,.6));
+    animation:shimmer 5s linear infinite;
+  }
+  .caption.final .big{opacity:1;transform:none}
+  @keyframes shimmer{to{background-position:-220% 0}}
+  .small{
+    font-weight:500;
+    font-size:clamp(21px,5vw,30px);
+    color:rgba(255,196,208,.78);
+    margin-top:.15em;
+    transition:opacity .5s ease;
+    font-variant-numeric:tabular-nums;
+  }
+  .small.swap{opacity:0}
+
+  #again{
+    position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));
+    z-index:3;background:none;border:0;cursor:pointer;
+    font:500 22px/1 "Caveat",cursive;color:rgba(255,196,208,.55);
+    padding:10px 12px;border-radius:10px;opacity:0;transition:opacity 1.2s ease 1.5s, color .2s;
+  }
+  #again.show{opacity:1}
+  #again:hover{color:#ffd9e1}
+  #again:focus-visible{outline:2px solid #ff8fa3;outline-offset:2px}
+
+  .tip{
+    position:fixed;z-index:4;pointer-events:none;
+    transform:translate(-50%,-130%) scale(.9);
+    font:700 24px/1 "Caveat",cursive;color:#fff;
+    padding:6px 12px 7px;border-radius:999px;
+    background:rgba(120,6,28,.82);
+    box-shadow:0 0 0 1px rgba(255,120,150,.45),0 0 22px rgba(255,36,72,.55);
+    opacity:0;transition:opacity .25s ease, transform .35s cubic-bezier(.2,.9,.3,1.3);
+    white-space:nowrap;
+  }
+  .tip.show{opacity:1;transform:translate(-50%,-150%) scale(1)}
+
+  /* intro: the envelope */
+  #intro{
+    position:fixed;inset:0;z-index:5;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:clamp(22px,4.5vh,40px);padding:24px;
+  }
+  #intro.gone{pointer-events:none}
+  .intro-line{
+    font-weight:700;font-size:clamp(34px,8.4vw,54px);line-height:1.05;text-align:center;
+    color:#ffe3e9;text-shadow:0 0 22px rgba(255,36,90,.5);
+    opacity:0;animation:rise 1.4s .25s cubic-bezier(.2,.8,.2,1) forwards;
+    transition:opacity .6s ease, transform .6s ease;
+  }
+  .hint{
+    font-weight:500;font-size:clamp(22px,5.2vw,28px);color:rgba(255,196,208,.75);
+    opacity:0;animation:rise 1.2s 1s ease forwards, breathe 2.6s 2.2s ease-in-out infinite;
+    transition:opacity .4s ease;
+  }
+  #intro.opening .intro-line,#intro.opening .hint{opacity:0 !important;animation:none}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes breathe{0%,100%{opacity:.75}50%{opacity:.35}}
+
+  .env{
+    --w:min(74vw,340px);
+    width:var(--w);height:calc(var(--w)*.64);
+    position:relative;cursor:pointer;perspective:1000px;outline:none;
+    animation:bob 3.4s ease-in-out infinite;
+    filter:drop-shadow(0 20px 44px rgba(255,30,80,.28));
+    transition:transform .9s cubic-bezier(.5,0,.2,1), opacity .8s ease, filter .8s ease;
+  }
+  .env:focus-visible{outline:2px dashed #ff8fa3;outline-offset:14px;border-radius:8px}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-10px) rotate(1.2deg)}}
+  .env-back{position:absolute;inset:0;background:var(--paper-3);border-radius:8px}
+  .letter{
+    position:absolute;left:7%;right:7%;top:7%;height:84%;z-index:2;
+    background:#fffafb;border-radius:5px;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:9%;gap:4%;
+    box-shadow:0 2px 10px rgba(0,0,0,.18);
+    transition:transform .9s cubic-bezier(.2,.8,.2,1) .5s;
+  }
+  .letter svg{width:24%;height:auto;filter:drop-shadow(0 0 8px rgba(255,36,72,.5))}
+  .letter span{font:700 calc(var(--w)*.075)/1 "Caveat",cursive;color:#b3132f}
+  .env-front{
+    position:absolute;inset:0;z-index:3;border-radius:8px;
+    background:linear-gradient(165deg,var(--paper) 10%,var(--paper-2));
+    clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%);
+  }
+  .env-front::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(25deg,transparent 49.6%,rgba(160,60,90,.16) 50%,transparent 50.6%),
+               linear-gradient(-25deg,transparent 49.6%,rgba(160,60,90,.16) 50%,transparent 50.6%);
+  }
+  .env-flap{
+    position:absolute;left:0;right:0;top:0;height:62%;z-index:4;
+    background:linear-gradient(180deg,#f5e1e7,var(--paper-2));
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:50% 0;
+    transition:transform .75s cubic-bezier(.45,.05,.3,1) .12s, z-index 0s .45s;
+  }
+  .seal{
+    position:absolute;left:50%;top:60%;z-index:5;
+    width:calc(var(--w)*.18);aspect-ratio:1;border-radius:50%;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 34% 30%,#e3344f,var(--seal) 58%,#650716);
+    display:grid;place-items:center;
+    box-shadow:0 0 0 3px rgba(163,18,43,.35),0 0 26px rgba(255,36,80,.65);
+    animation:pulse 1.7s ease-in-out infinite;
+    transition:transform .4s cubic-bezier(.3,1.5,.5,1), opacity .35s ease;
+  }
+  .seal svg{width:52%;height:auto}
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 3px rgba(163,18,43,.35),0 0 20px rgba(255,36,80,.5)}
+    50%{box-shadow:0 0 0 6px rgba(163,18,43,.25),0 0 40px rgba(255,36,80,.85)}
+  }
+  .env.open{animation:none}
+  .env.open .seal{transform:translate(-50%,-50%) scale(1.7);opacity:0;animation:none}
+  .env.open .env-flap{transform:rotateX(180deg);z-index:1}
+  .env.open .letter{transform:translateY(-58%)}
+  #intro.gone .env{transform:scale(1.25);opacity:0;filter:blur(8px) drop-shadow(0 0 60px rgba(255,30,80,.6))}
+
+  @media (prefers-reduced-motion: reduce){
+    .env,.seal,.hint{animation:none !important}
+    #heart.beating,.bloom.beating,.big{animation:none !important}
+  }
+</style>
+</head>
+<body>
+<h1 class="sr">136 dilde seni seviyorum</h1>
+<div class="room" aria-hidden="true"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="bloom" id="bloom" aria-hidden="true"></div>
+<div id="heart" aria-hidden="true">
+  <canvas id="base"></canvas>
+  <canvas id="fx"></canvas>
+</div>
+
+<div class="caption" id="caption">
+  <p class="big" id="big">Seni seviyorum</p>
+  <p class="small" id="small" aria-live="polite"></p>
+</div>
+<button id="again" type="button" hidden>Baştan izle</button>
+<div class="tip" id="tip"></div>
+
+<section id="intro">
+  <p class="intro-line" id="introLine">Sana bir mektup var</p>
+  <div class="env" id="env" role="button" tabindex="0" aria-label="Mektubu aç">
+    <div class="env-back"></div>
+    <div class="letter">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff2448" d="M12 21s-7.5-4.6-10-9.3C.4 8.5 2.2 4.5 6 4.5c2.3 0 3.7 1.3 4.5 2.6.3.5.7.5 1 0 .8-1.3 2.2-2.6 4.5-2.6 3.8 0 5.6 4 4 7.2C19.5 16.4 12 21 12 21z"/></svg>
+      <span>136 dilde…</span>
+    </div>
+    <div class="env-front"></div>
+    <div class="env-flap"></div>
+    <div class="seal"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffd6de" d="M12 21s-7.5-4.6-10-9.3C.4 8.5 2.2 4.5 6 4.5c2.3 0 3.7 1.3 4.5 2.6.3.5.7.5 1 0 .8-1.3 2.2-2.6 4.5-2.6 3.8 0 5.6 4 4 7.2C19.5 16.4 12 21 12 21z"/></svg></div>
+  </div>
+  <p class="hint" id="hint">Açmak için dokun</p>
+</section>
+
+<script>
+(() => {
+"use strict";
+
+/* "I love you" in 136 languages: [language name in Turkish, phrase] */
+const LANGS = [
+  ["Türkçe","Seni seviyorum"],["İngilizce","I love you"],["Almanca","Ich liebe dich"],
+  ["Fransızca","Je t'aime"],["İspanyolca","Te amo"],["İtalyanca","Ti amo"],
+  ["Portekizce","Eu te amo"],["Felemenkçe","Ik hou van jou"],["İsveççe","Jag älskar dig"],
+  ["Norveççe","Jeg elsker deg"],["Danca","Jeg elsker dig"],["Fince","Minä rakastan sinua"],
+  ["İzlandaca","Ég elska þig"],["Lehçe","Kocham cię"],["Çekçe","Miluji tě"],
+  ["Slovakça","Ľúbim ťa"],["Macarca","Szeretlek"],["Rumence","Te iubesc"],
+  ["Bulgarca","Обичам те"],["Rusça","Я тебя люблю"],["Ukraynaca","Я тебе кохаю"],
+  ["Belarusça","Я цябе кахаю"],["Sırpça","Волим те"],["Hırvatça","Volim te"],
+  ["Boşnakça","Volim te"],["Slovence","Ljubim te"],["Makedonca","Те сакам"],
+  ["Arnavutça","Të dua"],["Yunanca","Σ' αγαπώ"],["Litvanca","Aš tave myliu"],
+  ["Letonca","Es tevi mīlu"],["Estonca","Ma armastan sind"],["İrlandaca","Tá grá agam duit"],
+  ["Galce","Rwy'n dy garu di"],["Maltaca","Inħobbok"],["Lüksemburgca","Ech hunn dech gär"],
+  ["Katalanca","T'estimo"],["Baskça","Maite zaitut"],["Galiçyaca","Ámote"],
+  ["Arapça","أحبك"],["İbranice","אני אוהב אותך"],["Farsça","دوستت دارم"],
+  ["Urduca","میں تم سے محبت کرتا ہوں"],["Hintçe","मैं तुमसे प्यार करता हूँ"],["Bengalce","আমি তোমাকে ভালোবাসি"],
+  ["Pencapça","ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ"],["Guceratça","હું તને પ્રેમ કરું છું"],["Marathi","मी तुझ्यावर प्रेम करतो"],
+  ["Tamilce","நான் உன்னை காதலிக்கிறேன்"],["Telugu","నేను నిన్ను ప్రేమిస్తున్నాను"],["Kannada","ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ"],
+  ["Malayalam","ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു"],["Oriya","ମୁଁ ତୁମକୁ ଭଲ ପାଏ"],["Assamca","মই তোমাক ভাল পাওঁ"],
+  ["Nepalce","म तिमीलाई माया गर्छु"],["Sinhalaca","මම ඔයාට ආදරෙයි"],["Çince","我爱你"],
+  ["Kantonca","我愛你"],["Japonca","愛してる"],["Korece","사랑해"],
+  ["Vietnamca","Anh yêu em"],["Tayca","ฉันรักคุณ"],["Laoca","ຂ້ອຍຮັກເຈົ້າ"],
+  ["Khmerce","ខ្ញុំស្រឡាញ់អ្នក"],["Birmanca","ချစ်တယ်"],["Endonezce","Aku cinta kamu"],
+  ["Malayca","Saya cintakan awak"],["Filipince","Mahal kita"],["Moğolca","Би чамд хайртай"],
+  ["Gürcüce","მიყვარხარ"],["Ermenice","Ես քեզ սիրում եմ"],["Azerbaycan Türkçesi","Mən səni sevirəm"],
+  ["Kazakça","Мен сені жақсы көремін"],["Özbekçe","Men seni sevaman"],["Kırgızca","Мен сени сүйөм"],
+  ["Türkmence","Men seni söýýärin"],["Tacikçe","Ман туро дӯст медорам"],["Tatarca","Мин сине яратам"],
+  ["Başkurtça","Мин һине яратам"],["Kürtçe","Ez ji te hez dikim"],["Peştuca","زه تا سره مینه لرم"],
+  ["Svahili","Nakupenda"],["Amharca","እወድሻለሁ"],["Oromo dili","Sin jaalladha"],
+  ["Somalice","Waan ku jeclahay"],["Hausa dili","Ina son ki"],["Yoruba dili","Mo nífẹ̀ẹ́ rẹ"],
+  ["İgbo dili","A hụrụ m gị n'anya"],["Zuluca","Ngiyakuthanda"],["Xhosa dili","Ndiyakuthanda"],
+  ["Afrikaanca","Ek is lief vir jou"],["Sotho dili","Ke a o rata"],["Tsvana dili","Ke a go rata"],
+  ["Şona dili","Ndinokuda"],["Kinyarwanda","Ndagukunda"],["Kirundi","Ndagukunda"],
+  ["Luganda","Nkwagala"],["Malgaşça","Tiako ianao"],["Wolof dili","Dama la nob"],
+  ["Lingala","Nalingi yo"],["Çiçeva","Ndimakukonda"],["Maori dili","Kei te aroha au ki a koe"],
+  ["Samoa dili","Ou te alofa ia te oe"],["Tonga dili","ʻOku ou ʻofa ʻiate koe"],["Hawaii dili","Aloha au iā ʻoe"],
+  ["Fiji dili","Au domoni iko"],["Tahiti dili","Ua here vau ia oe"],["Esperanto","Mi amas vin"],
+  ["Latince","Te amo"],["Haiti Kreolü","Mwen renmen ou"],["Keçuva","Munakuyki"],
+  ["Guarani","Rohayhu"],["Aymara","Munsmawa"],["Nahuatl","Nimitztlazohtla"],
+  ["Korsikaca","Ti tengu caru"],["Faroece","Eg elski teg"],["Grönlandca","Asavakkit"],
+  ["Frizce","Ik hâld fan dy"],["İskoç Galcesi","Tha gaol agam ort"],["Bretonca","Da garout a ran"],
+  ["Oksitanca","T'aimi"],["Romanşça","Jau t'am"],["Yidiş","איך האָב דיך ליב"],
+  ["Uygurca","مەن سىزنى ياخشى كۆرىمەن"],["Sintçe","مان توسان پيار ڪريان ٿو"],["Sebuano","Gihigugma tika"],
+  ["İlokano","Ay-ayaten ka"],["Cava dili","Aku tresna marang kowe"],["Sunda dili","Abdi bogoh ka anjeun"],
+  ["Hmong dili","Kuv hlub koj"],["Tibetçe","ང་ཁྱེད་རང་ལ་དགའ་པོ་ཡོད།"],["Kuzey Samice","Mun ráhkistan du"],
+  ["Manksça","Ta graih aym ort"],["Kornişçe","My a'th kar"],["Tok Pisin","Mi laikim yu tumas"],
+  ["Twi dili","Me dɔ wo"]
+];
+const TOTAL = LANGS.length;
+
+const qs = new URLSearchParams(location.search);
+const NAME = (qs.get("isim") || qs.get("name") || "").trim().slice(0, 30);
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const $ = s => document.querySelector(s);
+const bg = $("#bg"), base = $("#base"), fx = $("#fx");
+const heartEl = $("#heart"), bloom = $("#bloom"), cap = $("#caption");
+const big = $("#big"), small = $("#small"), intro = $("#intro"), env = $("#env");
+const tipEl = $("#tip"), again = $("#again");
+const bctx = bg.getContext("2d"), kctx = base.getContext("2d"), fctx = fx.getContext("2d");
+
+if (NAME) $("#introLine").textContent = NAME + ", sana bir mektup var";
+big.textContent = NAME ? "Seni seviyorum, " + NAME : "Seni seviyorum";
+
+/* timeline (ms after the envelope is opened) */
+const OUT_START = REDUCE ? 300 : 1500;
+const OUT_DUR   = REDUCE ? 500 : 4300;
+const T_TIP     = OUT_START + OUT_DUR;
+const T_FILL    = T_TIP + (REDUCE ? 0 : 250);
+const FILL_DUR  = REDUCE ? 900 : 7200;
+const APPEAR    = REDUCE ? 250 : 750;
+const T_DONE    = T_FILL + FILL_DUR + APPEAR;
+
+const REDS = [[255,36,72],[236,22,58],[255,70,100],[214,16,47],[255,52,84]];
+
+let W, H, DPR, S, FS, LH, CX, CY, FONT;
+let words = [], poly = [], curve = [], motes = [], parts = [], twinkles = [];
+let started = false, t0 = 0, tipDone = false, done = false, nextTw = 0;
+const seen = new Set();
+const widthCache = new Map();
+
+/* ---------- sprites ---------- */
+function sprite(w, h, stops) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  g.setTransform(1, 0, 0, h / w, 0, 0);
+  const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col));
+  g.fillStyle = gr; g.fillRect(0, 0, w, w);
+  return c;
+}
+const GLOW = sprite(128, 64, [[0,"rgba(255,200,210,.95)"],[.3,"rgba(255,70,105,.5)"],[1,"rgba(255,0,60,0)"]]);
+const DOT  = sprite(64, 64,  [[0,"rgba(255,255,255,1)"],[.18,"rgba(255,215,225,.9)"],[.45,"rgba(255,60,100,.35)"],[1,"rgba(255,0,60,0)"]]);
+
+/* ---------- heart math ---------- */
+const hx = t => 16 * Math.sin(t) ** 3;
+const hy = t => -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+const toScreen = t => [CX + hx(t) * S, CY + (hy(t) - 2.5) * S];
+
+function heartPath(ctx, x, y, size, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0); ctx.scale(size, size);
+  const r = 0.3536;
+  ctx.beginPath();
+  ctx.moveTo(0, 0.6); ctx.lineTo(-0.5, 0.1);
+  ctx.arc(-0.25, -0.15, r, 0.75 * Math.PI, 1.75 * Math.PI);
+  ctx.arc(0.25, -0.15, r, 1.25 * Math.PI, 2.25 * Math.PI);
+  ctx.closePath(); ctx.restore();
+}
+
+function intervalsAt(y) {
+  const xs = [];
+  for (let i = 0, n = poly.length; i < n; i++) {
+    const [x1, y1] = poly[i], [x2, y2] = poly[(i + 1) % n];
+    if ((y1 <= y && y2 > y) || (y2 <= y && y1 > y)) xs.push(x1 + (y - y1) / (y2 - y1) * (x2 - x1));
+  }
+  xs.sort((a, b) => a - b);
+  const out = [];
+  for (let i = 0; i + 1 < xs.length; i += 2) out.push([xs[i], xs[i + 1]]);
+  return out;
+}
+function intersect(A, B) {
+  const out = [];
+  for (const [a1, b1] of A) for (const [a2, b2] of B) {
+    const a = Math.max(a1, a2), b = Math.min(b1, b2);
+    if (b > a) out.push([a, b]);
+  }
+  return out;
+}
+function curveAt(f) {
+  let lo = 0, hi = curve.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (curve[m].f < f) lo = m; else hi = m; }
+  const a = curve[lo], b = curve[hi], k = b.f > a.f ? (f - a.f) / (b.f - a.f) : 0;
+  return [a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k];
+}
+
+/* ---------- helpers ---------- */
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function widthOf(li) {
+  let w = widthCache.get(li);
+  if (w === undefined) { w = kctx.measureText(LANGS[li][1]).width; widthCache.set(li, w); }
+  return w;
+}
+
+/* ---------- layout ---------- */
+let BDPR = 1, capH = 120, availW = 0, availH = 0;
+function setSizes(fs) {
+  FS = fs;
+  LH = FS * 1.12;
+  /* outline words hang half outside the curve, so leave room for them */
+  S = Math.min((availW - FS * 7.6) / 32, (availH - LH * 1.5) / 29);
+  FONT = `700 ${FS.toFixed(2)}px "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif`;
+  const heartH = 29 * S + LH * 1.5;
+  const top = Math.max(6, (H - heartH - capH) / 2);
+  CX = W / 2; CY = top + heartH / 2;
+
+  cap.style.top = (top + heartH + Math.max(6, H * 0.015)) + "px";
+  heartEl.style.transformOrigin = `${CX}px ${CY}px`;
+  const bw = 32 * S * 1.45, bh = 29 * S * 1.45;
+  Object.assign(bloom.style, { width: bw + "px", height: bh + "px", left: (CX - bw / 2) + "px", top: (CY - bh / 2 - S) + "px" });
+
+  for (const c of [kctx, fctx]) { c.font = FONT; c.textAlign = "center"; c.textBaseline = "middle"; }
+  widthCache.clear();
+}
+
+/* build the heart; shrink the type until every one of the 136 languages fits */
+function buildAll() {
+  let fs = Math.max(7.2, Math.min(16, Math.min(availW / 34, availH / 31.5) * 32 / 58));
+  for (let attempt = 0; attempt < 8; attempt++) {
+    setSizes(fs);
+    buildWords();
+    if (new Set(words.map(w => w.li)).size >= TOTAL) break;
+    fs *= 0.95;
+  }
+}
+
+function layout() {
+  W = innerWidth; H = innerHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 3);
+  BDPR = Math.min(window.devicePixelRatio || 1, 1.5);
+  for (const [c, d] of [[bg, BDPR], [base, DPR], [fx, DPR]]) {
+    c.width = Math.round(W * d); c.height = Math.round(H * d);
+    c.style.width = W + "px"; c.style.height = H + "px";
+  }
+  bctx.setTransform(BDPR, 0, 0, BDPR, 0, 0);
+  for (const c of [kctx, fctx]) c.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  capH = Math.max(100, Math.min(160, H * 0.17));
+  availW = W * 0.96;
+  availH = H - capH - Math.max(18, H * 0.05);
+  buildAll();
+
+  const n = Math.round(Math.min(120, W * H / 9000));
+  motes = Array.from({ length: n }, (_, i) => ({
+    x: Math.random() * W, y: Math.random() * H,
+    r: 0.5 + Math.random() * 1.4, vy: 5 + Math.random() * 16,
+    ph: Math.random() * 6.28, sp: 0.4 + Math.random() * 1.4,
+    heart: i % 9 === 0, rot: (Math.random() - 0.5) * 0.6
+  }));
+}
+
+function buildWords() {
+  poly = [];
+  for (let i = 0; i < 720; i++) poly.push(toScreen(i / 720 * Math.PI * 2));
+
+  const N = 2400; curve = [];
+  let L = 0, prev = toScreen(0);
+  for (let i = 0; i <= N; i++) {
+    const p = toScreen(i / N * Math.PI);
+    if (i) L += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
+    curve.push({ x: p[0], y: p[1], L }); prev = p;
+  }
+  for (const c of curve) c.f = c.L / L;
+
+  const all = [...Array(TOTAL).keys()];
+  const unused = new Set(shuffle(all.slice()));
+  /* outline prefers short phrases (keeps the edge crisp); unused languages first */
+  const pickShort = not => {
+    const arr = [...unused].filter(x => x !== not).sort((x, y) => widthOf(x) - widthOf(y));
+    if (arr.length) return arr[Math.random() * Math.min(arr.length, 20) | 0];
+    let li;
+    do { li = all[Math.random() * TOTAL | 0]; } while (li === not || widthOf(li) > FS * 9);
+    return li;
+  };
+  /* fill takes the longest unused phrase that fits; repeats only once all 136 are placed */
+  const pickFit = maxW => {
+    let best = -1, bw = -1;
+    for (const li of unused) { const w = widthOf(li); if (w <= maxW && w > bw) { best = li; bw = w; } }
+    if (best >= 0) return best;
+    for (let k = 0; k < 24; k++) { const li = all[Math.random() * TOTAL | 0]; if (widthOf(li) <= maxW) return li; }
+    return -1;
+  };
+  const use = li => { unused.delete(li); return li; };
+
+  const pad = FS * 0.22, hh = LH / 2;
+  const box = (x, y, w) => ({ x0: x - w / 2 - pad, x1: x + w / 2 + pad, y0: y - hh, y1: y + hh });
+  const hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+  const inside = b => b.x0 >= 2 && b.x1 <= W - 2;
+  const outline = [];
+  const free = b => { for (const o of outline) if (hit(o.b, b)) return false; return true; };
+  const mk = (li, x, y, w, f) => {
+    const rgb = REDS[Math.random() * REDS.length | 0];
+    return { li, text: LANGS[li][1], x, y, w, f, rgb, c: `rgb(${rgb})`, a: 0.82 + Math.random() * 0.18, s: 0, t: 0, b: box(x, y, w) };
+  };
+
+  /* outline: start at the top dip, walk both sides down to the tip */
+  const li0 = use(pickShort());
+  outline.push(mk(li0, curve[0].x, curve[0].y, widthOf(li0), 0));
+  let a = pickShort(), b = pickShort(a);
+  for (let i = 1; i < curve.length; i++) {
+    const c = curve[i], mx = 2 * CX - c.x;
+    const ba = box(c.x, c.y, widthOf(a)), bb = box(mx, c.y, widthOf(b));
+    if (hit(ba, bb)) {
+      /* the two sides have met near the tip: stack single words down the middle */
+      const bc = box(CX, c.y, widthOf(a));
+      if (c.f > 0.5 && free(bc)) { outline.push(mk(use(a), CX, c.y, widthOf(a), c.f)); a = pickShort(b); }
+      continue;
+    }
+    if (!inside(ba) || !inside(bb) || !free(ba) || !free(bb)) continue;
+    outline.push(mk(use(a), c.x, c.y, widthOf(a), c.f), mk(use(b), mx, c.y, widthOf(b), c.f));
+    a = pickShort(); b = pickShort(a);
+  }
+  const end = curve[curve.length - 1];
+  if (free(box(end.x, end.y, widthOf(a)))) outline.push(mk(use(a), end.x, end.y, widthOf(a), 1));
+
+  /* fill: rows of words inside the heart, widest rows first so long phrases find room */
+  const fill = [];
+  let yTop = Infinity, yBot = -Infinity;
+  for (const p of poly) { yTop = Math.min(yTop, p[1]); yBot = Math.max(yBot, p[1]); }
+  const step = LH * 1.2, inset = FS * 0.25;
+  const slots = [];
+  for (let y = yTop + step; y < yBot - step * 0.4; y += step) {
+    for (const [a0, b0] of intersect(intervalsAt(y - hh), intervalsAt(y + hh))) slots.push({ y, lo: a0 + inset, hi: b0 - inset });
+  }
+  slots.sort((m, n) => (n.hi - n.lo) - (m.hi - m.lo));
+  for (const { y, lo, hi } of slots) {
+    let x = lo + Math.random() * FS * 1.2, guard = 0;
+    while (x < hi && guard++ < 300) {
+      const li = pickFit(hi - x);
+      if (li < 0) break;
+      const pw = widthOf(li), cx = x + pw / 2;
+      if (!free(box(cx, y, pw))) { x += FS * 0.7; continue; }
+      fill.push(mk(use(li), cx, y, pw, 0));
+      x += pw + FS * (0.55 + Math.random() * 1.2);
+    }
+  }
+
+  /* timing */
+  for (const o of outline) o.t = OUT_START + OUT_DUR * Math.acos(1 - 2 * o.f) / Math.PI;
+  const fcx = CX, fcy = CY - S * 1.5;
+  let maxD = 1;
+  for (const w of fill) { w.d = Math.hypot(w.x - fcx, (w.y - fcy) * 1.1); maxD = Math.max(maxD, w.d); }
+  for (const w of fill) w.k = w.d / maxD * 0.55 + Math.random() * 0.45;
+  fill.sort((m, n) => m.k - n.k);
+  fill.forEach((w, i) => { w.t = T_FILL + FILL_DUR * Math.pow(i / fill.length, 0.62); });
+
+  words = outline.concat(fill);
+  seen.clear();
+  updateCounter();
+}
+
+/* ---------- drawing ---------- */
+function bake(w) {
+  kctx.globalAlpha = w.a;
+  kctx.fillStyle = w.c;
+  kctx.shadowColor = "rgba(255,25,60,.8)";
+  kctx.shadowBlur = FS * 0.9 * DPR;
+  kctx.fillText(w.text, w.x, w.y);
+  kctx.shadowBlur = 0; kctx.globalAlpha = 1;
+}
+
+function drawAppear(w, p) {
+  const e = 1 - Math.pow(1 - Math.min(1, p * 1.6), 3);
+  const sc = 1 + 0.85 * (1 - e);
+  fctx.globalCompositeOperation = "lighter";
+  fctx.globalAlpha = (1 - p) * 0.85;
+  const gw = (w.w + FS * 2.4) * sc, gh = FS * 3.4 * sc;
+  fctx.drawImage(GLOW, w.x - gw / 2, w.y - gh / 2, gw, gh);
+  fctx.globalCompositeOperation = "source-over";
+  fctx.globalAlpha = Math.min(1, p * 4) * w.a;
+  const k = 1 - Math.pow(1 - p, 2);
+  const [r, g, b] = w.rgb;
+  fctx.fillStyle = `rgb(${255 + (r - 255) * k | 0},${255 + (g - 255) * k | 0},${255 + (b - 255) * k | 0})`;
+  fctx.save(); fctx.translate(w.x, w.y); fctx.scale(sc, sc); fctx.fillText(w.text, 0, 0); fctx.restore();
+  fctx.globalAlpha = 1;
+}
+
+function drawComets(t) {
+  const u = Math.min(1, Math.max(0, (t - OUT_START) / OUT_DUR));
+  const p = (1 - Math.cos(Math.PI * u)) / 2;
+  fctx.globalCompositeOperation = "lighter";
+  for (let k = 22; k >= 0; k--) {
+    const f = p - k * 0.0045;
+    if (f < 0) continue;
+    const [x, y] = curveAt(f);
+    const fade = 1 - k / 23, sz = FS * (0.5 + 1.6 * fade * fade);
+    fctx.globalAlpha = fade * 0.9;
+    fctx.drawImage(DOT, x - sz, y - sz, sz * 2, sz * 2);
+    fctx.drawImage(DOT, 2 * CX - x - sz, y - sz, sz * 2, sz * 2);
+  }
+  const [x, y] = curveAt(p);
+  fctx.globalAlpha = 1;
+  const hs = FS * 4.2;
+  fctx.drawImage(DOT, x - hs, y - hs, hs * 2, hs * 2);
+  fctx.drawImage(DOT, 2 * CX - x - hs, y - hs, hs * 2, hs * 2);
+  fctx.globalCompositeOperation = "source-over";
+  if (!REDUCE && u > 0 && u < 1) {
+    for (const sx of [x, 2 * CX - x]) {
+      for (let i = 0; i < 2; i++) spawnDot(sx, y, 20 + Math.random() * 70, 400 + Math.random() * 500, FS * (0.25 + Math.random() * 0.45));
+    }
+  }
+}
+
+function spawnDot(x, y, speed, life, size, g) {
+  const a = Math.random() * Math.PI * 2;
+  parts.push({ kind: "dot", x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, g: g || 0, life: 0, max: life, size, al: 1 });
+}
+function spawnHeart(x, y, speed, life, size) {
+  const a = Math.random() * Math.PI * 2;
+  parts.push({ kind: "heart", x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed - speed * 0.3, g: 60, life: 0, max: life, size,
+    rot: (Math.random() - 0.5) * 0.8, col: Math.random() < 0.3 ? "#ffd0da" : "#ff2448", al: 0.95 });
+}
+function burst(x, y, power) {
+  if (REDUCE) power *= 0.3;
+  for (let i = 0; i < 55 * power; i++) spawnDot(x, y, 60 + Math.random() * 260 * power, 600 + Math.random() * 900, FS * (0.3 + Math.random() * 0.7), 40);
+  for (let i = 0; i < 14 * power; i++) spawnHeart(x, y, 80 + Math.random() * 200 * power, 1100 + Math.random() * 900, FS * (0.8 + Math.random() * 1.1));
+  parts.push({ kind: "ring", x, y, vx: 0, vy: 0, g: 0, life: 0, max: 900, size: FS, grow: 160 * power, al: 0.9 });
+}
+
+function drawParts(dt) {
+  if (!parts.length) return;
+  fctx.globalCompositeOperation = "lighter";
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.life += dt;
+    if (p.life >= p.max) { parts.splice(i, 1); continue; }
+    const k = p.life / p.max, s = dt / 1000;
+    p.vx *= 0.975; p.vy = p.vy * 0.975 + p.g * s;
+    p.x += p.vx * s; p.y += p.vy * s;
+    fctx.globalAlpha = (1 - k) * p.al;
+    if (p.kind === "dot") {
+      fctx.drawImage(DOT, p.x - p.size, p.y - p.size, p.size * 2, p.size * 2);
+    } else if (p.kind === "heart") {
+      fctx.fillStyle = p.col; heartPath(fctx, p.x, p.y, p.size * (1 - k * 0.3), p.rot); fctx.fill();
+    } else {
+      fctx.strokeStyle = "rgb(255,130,160)"; fctx.lineWidth = 2.5 * (1 - k);
+      fctx.beginPath(); fctx.arc(p.x, p.y, p.size + (1 - Math.pow(1 - k, 3)) * p.grow, 0, Math.PI * 2); fctx.stroke();
+    }
+  }
+  fctx.globalCompositeOperation = "source-over"; fctx.globalAlpha = 1;
+}
+
+function drawTwinkles(t) {
+  if (t > nextTw && words.length) {
+    for (let tries = 0; tries < 12; tries++) {
+      const w = words[Math.random() * words.length | 0];
+      if (w.s === 2) { twinkles.push({ w, t0: t, d: 1300 + Math.random() * 1000 }); break; }
+    }
+    nextTw = t + (done ? 110 : 200) * (0.4 + Math.random());
+  }
+  for (let i = twinkles.length - 1; i >= 0; i--) {
+    const tw = twinkles[i], k = (t - tw.t0) / tw.d;
+    if (k >= 1 || tw.w.s !== 2) { twinkles.splice(i, 1); continue; }
+    const a = Math.sin(Math.PI * k), w = tw.w;
+    fctx.globalCompositeOperation = "lighter";
+    fctx.globalAlpha = a * 0.75;
+    const gw = w.w + FS * 3, gh = FS * 3.6;
+    fctx.drawImage(GLOW, w.x - gw / 2, w.y - gh / 2, gw, gh);
+    fctx.globalCompositeOperation = "source-over";
+    fctx.globalAlpha = a;
+    fctx.fillStyle = "#fff";
+    fctx.fillText(w.text, w.x, w.y);
+  }
+  fctx.globalAlpha = 1;
+}
+
+function drawBg(now, dt) {
+  bctx.clearRect(0, 0, W, H);
+  const s = dt / 1000;
+  for (const m of motes) {
+    m.y -= m.vy * s;
+    m.x += Math.sin(now / 1700 + m.ph) * 4 * s;
+    if (m.y < -12) { m.y = H + 12; m.x = Math.random() * W; }
+    const tw = 0.5 + 0.5 * Math.sin(now / 1000 * m.sp + m.ph);
+    if (m.heart) {
+      bctx.globalAlpha = 0.1 + 0.16 * tw;
+      bctx.fillStyle = "#ff2448";
+      heartPath(bctx, m.x, m.y, 7 + m.r * 4, m.rot); bctx.fill();
+    } else {
+      bctx.globalAlpha = 0.12 + 0.45 * tw;
+      bctx.fillStyle = "#ffc8d4";
+      bctx.beginPath(); bctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); bctx.fill();
+    }
+  }
+  bctx.globalAlpha = 1;
+}
+
+/* ---------- counter / ending ---------- */
+function updateCounter() {
+  if (!done && started) small.textContent = `${seen.size} / ${TOTAL} dil`;
+}
+function finish() {
+  done = true;
+  if (!REDUCE) { heartEl.classList.add("beating"); bloom.classList.add("beating"); }
+  small.classList.add("swap");
+  setTimeout(() => {
+    small.textContent = `${TOTAL} dilde söyledim, hepsi senin için.`;
+    small.classList.remove("swap");
+    cap.classList.add("final");
+  }, 500);
+  burst(CX, CY - S * 2, 1.4);
+  again.hidden = false;
+  requestAnimationFrame(() => again.classList.add("show"));
+}
+
+/* ---------- main loop ---------- */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(50, now - last); last = now;
+  drawBg(now, dt);
+  fctx.clearRect(0, 0, W, H);
+  if (started) {
+    const t = now - t0;
+    let changed = false;
+    for (const w of words) {
+      if (w.s === 2 || t < w.t) continue;
+      if (w.s === 0) { w.s = 1; if (!seen.has(w.li)) { seen.add(w.li); changed = true; } }
+      const p = (t - w.t) / APPEAR;
+      if (p >= 1) { bake(w); w.s = 2; } else drawAppear(w, p);
+    }
+    if (changed) updateCounter();
+    if (t >= OUT_START && t < T_TIP + 60) drawComets(t);
+    if (!tipDone && t >= T_TIP) {
+      tipDone = true;
+      const e = curve[curve.length - 1];
+      burst(e.x, e.y, 1);
+      bloom.classList.add("on");
+    }
+    if (t > T_FILL) drawTwinkles(t);
+    if (!done && t >= T_DONE) finish();
+  }
+  drawParts(dt);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- interactions ---------- */
+function start() {
+  started = true; tipDone = false; done = false;
+  t0 = performance.now(); nextTw = 0; twinkles = [];
+  updateCounter();
+}
+
+function openLetter() {
+  if (started || env.classList.contains("open")) return;
+  env.classList.add("open");
+  intro.classList.add("opening");
+  setTimeout(() => {
+    intro.classList.add("gone");
+    const r = env.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, 1.3);
+    setTimeout(() => { intro.style.display = "none"; }, 1000);
+  }, REDUCE ? 200 : 1150);
+  start();
+}
+env.addEventListener("click", openLetter);
+env.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLetter(); } });
+
+let tipTimer = 0;
+function showTip(w, x, y) {
+  tipEl.textContent = LANGS[w.li][0];
+  tipEl.style.left = x + "px"; tipEl.style.top = y + "px";
+  tipEl.classList.add("show");
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => tipEl.classList.remove("show"), 1700);
+}
+addEventListener("pointerdown", e => {
+  if (!started || e.target === again) return;
+  const r = heartEl.getBoundingClientRect();
+  const x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+  let best = null, bd = Infinity;
+  for (const w of words) {
+    if (w.s !== 2) continue;
+    if (Math.abs(x - w.x) < w.w / 2 + 6 && Math.abs(y - w.y) < LH / 2 + 6) {
+      const d = Math.abs(y - w.y);
+      if (d < bd) { bd = d; best = w; }
+    }
+  }
+  for (let i = 0; i < 9; i++) spawnHeart(x, y, 50 + Math.random() * 150, 900 + Math.random() * 700, FS * (0.7 + Math.random()));
+  for (let i = 0; i < 14; i++) spawnDot(x, y, 40 + Math.random() * 160, 500 + Math.random() * 500, FS * (0.25 + Math.random() * 0.5), 30);
+  if (best) {
+    twinkles.push({ w: best, t0: performance.now() - t0, d: 1500 });
+    showTip(best, e.clientX, e.clientY);
+  }
+});
+
+again.addEventListener("click", () => {
+  heartEl.classList.remove("beating"); bloom.classList.remove("beating", "on");
+  cap.classList.remove("final"); small.classList.remove("swap");
+  again.classList.remove("show"); again.hidden = true;
+  kctx.clearRect(0, 0, W, H);
+  buildAll();
+  start();
+  t0 = performance.now() - OUT_START + 400;
+});
+
+let rz = 0, lastW = 0, lastH = 0;
+addEventListener("resize", () => {
+  clearTimeout(rz);
+  rz = setTimeout(() => {
+    if (innerWidth === lastW && Math.abs(innerHeight - lastH) < 120) return;
+    lastW = innerWidth; lastH = innerHeight;
+    layout();
+    if (done) { for (const w of words) { bake(w); w.s = 2; seen.add(w.li); } }
+  }, 180);
+});
+
+layout();
+lastW = W; lastH = H;
+if (qs.has("debug")) window.__h = { words: () => words, fs: () => FS, s: () => S, uniq: () => new Set(words.map(w => w.li)).size };
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
