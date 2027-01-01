@@ -6,7 +6,7 @@ Haftalık ziyaret planının, görülen hekimlerin ve özetin yalnızca izlenebi
 
 - `data.enc` dosyası şifrelidir (ECDH P-256 + HKDF-SHA-256 + AES-256-GCM). Depoda açık hâlde hiçbir hekim bilgisi yoktur.
 - Sayfa yalnızca sonunda erişim anahtarı bulunan bağlantıyla açılır: `…/ziyaret/#k=…`. Anahtar tarayıcıda kalır; sunucuya gönderilmez, depoda da yoktur.
-- Bağlantıyı bilen herkes sayfayı görebilir. Bağlantı yanlış birinin eline geçerse anahtar yenilenir (`node tools/yenile.mjs anahtar`) ve eski bağlantı yeni verileri açamaz.
+- Bağlantıyı bilen herkes sayfayı görebilir. Bağlantı yanlış birinin eline geçerse anahtar yenilenir (`node tools/yenile.mjs anahtar --degistir`) ve eski bağlantı yeni verileri açamaz.
 - Hekimlere ait saha notları ve ziyaret notları kopyaya alınmaz.
 
 ## Dosyalar

@@ -7,9 +7,10 @@
        Hekimlerin saha notları ve ziyaret notları kopyaya alınmaz.
    node tools/yenile.mjs sayfa <uygulama index.html>
        Claude'daki sayfanın kopyasından depodaki index.html dosyasını üretir (snap.js eklenir).
-   node tools/yenile.mjs anahtar
+   node tools/yenile.mjs anahtar [--degistir]
        Yeni bir anahtar çifti üretir: açık anahtarı tools/acik-anahtar.json dosyasına yazar,
-       bağlantıya eklenecek özel anahtarı yalnızca ekrana basar. Eski bağlantılar yeni verileri açamaz. */
+       bağlantıya eklenecek özel anahtarı yalnızca ekrana basar. Anahtar zaten varsa --degistir ister;
+       değiştirilince eski bağlantılar yeni verileri açamaz. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { webcrypto } from 'node:crypto';
@@ -110,6 +111,7 @@ if (komut === 'veri') {
   fs.writeFileSync(path.join(KOK, 'index.html'), html);
   console.log(`index.html yazıldı: ${Buffer.byteLength(html)} bayt`);
 } else if (komut === 'anahtar') {
+  if (fs.existsSync(ACIK) && !gerisi.includes('--degistir')) dur('Anahtar zaten var. Yenisi üretilirse verilmiş bağlantılar yeni verileri açamaz; gerçekten isteniyorsa --degistir ekleyin.');
   const cift = await subtle.generateKey(EGRI, true, ['deriveBits']);
   const jwk = await subtle.exportKey('jwk', cift.privateKey);
   fs.writeFileSync(ACIK, JSON.stringify({ x: jwk.x, y: jwk.y }) + '\n');
