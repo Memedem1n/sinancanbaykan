@@ -49,6 +49,8 @@ h1,h2,h3{text-wrap:balance}
   .sync.taze{display:block;position:fixed;top:9px;right:8px;z-index:6;padding:4px 10px;border-radius:12px;background:var(--ink);color:var(--paper);font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.25)}} /* telefonda her kayıttan sonra kısa süre görünür */
 .note{margin:12px 16px 0;padding:10px 12px;border:1px solid var(--rule);border-left:5px solid var(--info);border-radius:6px;background:var(--info-soft);font-size:14px}
 .note.crit{border-left-color:var(--crit);background:var(--crit-soft)}
+.kopya{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
+.kopya h3{margin:0 0 6px;font:800 15px/1.2 var(--display);letter-spacing:.02em;text-transform:uppercase}
 .snapbar{padding:7px 16px;border-bottom:1px solid var(--rule);background:var(--soft);color:var(--muted);font-size:12.5px;line-height:1.35}
 .snapbar b{color:var(--ink);font-weight:600}
 main{max-width:1160px;margin:0 auto;padding:18px 16px 80px}
@@ -539,7 +541,8 @@ const S = {
   tab: 'plan', hafta: '', gun: null, sira: 'rota',
   f: { q: '', grup: '', bolge: '', durum: '' },
   planlar: new Map(), planGeldi: false, oneriAcik: false,   // haftalık planlardaki elle değişiklikler (plans/<pazartesi>)
-  rev: 0, bugun: todayISO(), bekleyen: 0, sonKayit: 0
+  rev: 0, bugun: todayISO(), bekleyen: 0, sonKayit: 0,
+  sahip: null, kopya: null, kopyaDurum: '', kopyaKod: '', mcp: undefined   // hesap açmadan izlenen kopya: config/kopya belgesi ve son güncelleme isteğinin durumu
 };
 
 function sayi(v, varsayilan, alt, ust) { const n = Math.round(Number(v)); return (typeof v === 'number' || (typeof v === 'string' && v !== '')) && n >= alt && n <= ust ? n : varsayilan; }
@@ -922,6 +925,7 @@ async function yazIslem(fn) {
       else throw e;
     }
     S.sonKayit = Date.now();
+    kopyaDegisti();
   } catch (e) { yazHata(e); throw e; }
   finally { S.bekleyen--; cizUst(); }
 }
@@ -933,6 +937,84 @@ function yazHata(e) {
   else bildir('Kaydedilemedi. Bağlantınızı kontrol edip yeniden deneyin.');
 }
 function hekimYaz(id, yama) { return sirala('h:' + id, () => yazIslem(() => S.db.doc('doctors/' + id).update(yama))); }
+
+/* ───────── hesap açmadan izlenen kopya ─────────
+   Kopyayı bulutta çalışan bir zamanlanmış görev yeniler (config/kopya.tetik). Sahibi “Şimdi güncelle”ye basınca ya da,
+   bir kez izin verdikten sonra, her değişiklikten birkaç dakika sonra bu görev başlatılır. Başkalarının görünümünde hiçbir şey yapılmaz. */
+const KOPYA = { sunucu: 'Claude Code Remote', arac: 'fire_trigger', bekle: 2 * 60000, aralik: 5 * 60000, LS: 'hzt-kopya-kirli' };
+let kopyaSayac = null, claudeUse = () => Promise.resolve(null);
+function kopyaAcik() {
+  return !SNAP && S.veri === 'var' && S.yaz && S.sahip !== false && !!S.kopya && typeof S.kopya.tetik === 'string' && /^trig_[A-Za-z0-9]{6,80}$/.test(S.kopya.tetik);
+}
+function kopyaKirli() { try { return +localStorage.getItem(KOPYA.LS) || 0; } catch (e) { return 0; } }
+function kopyaKirliYaz(t) { try { if (t) localStorage.setItem(KOPYA.LS, String(t)); else localStorage.removeItem(KOPYA.LS); } catch (e) { /* önemsiz */ } }
+function kopyaDegisti() {
+  if (!kopyaAcik()) return;
+  kopyaKirliYaz(Date.now());
+  kopyaPlanla();
+}
+function kopyaPlanla() {                    // son değişiklikten KOPYA.bekle sonra, son istekten en erken KOPYA.aralik sonra
+  clearTimeout(kopyaSayac); kopyaSayac = null;
+  if (!kopyaAcik()) return;
+  const son = +S.kopya.istek || 0;
+  let kirli = kopyaKirli();
+  if (kirli && son > kirli) { kopyaKirliYaz(0); kirli = 0; }            // bu değişiklikten sonra zaten güncelleme istenmiş
+  if (!kirli) {                                                          // başka cihazda işaretlenip gönderilmeden kalmış ziyaret var mı
+    let enSon = 0;
+    for (const d of S.docs.values()) for (const k in d.z) { const at = d.z[k] && d.z[k].at; if (typeof at === 'number' && at > enSon) enSon = at; }
+    if (son && enSon > son + 1000) { kirli = enSon + 60000; kopyaKirliYaz(kirli); }   // önce işaretleyen cihaz göndersin diye bir dakika pay
+  }
+  if (!kirli || S.kopya.oto !== true || S.kopyaDurum === 'gonderiliyor') return;
+  const ne = Math.max(kirli + KOPYA.bekle, son + KOPYA.aralik, Date.now() + 3000);
+  kopyaSayac = setTimeout(() => { kopyaSayac = null; kopyaGonder(false); }, ne - Date.now());
+}
+async function kopyaGonder(elle) {
+  if (!kopyaAcik() || S.kopyaDurum === 'gonderiliyor') return;
+  if (!elle && S.bekleyen > 0) { kopyaSayac = setTimeout(() => { kopyaSayac = null; kopyaGonder(false); }, 5000); return; }
+  clearTimeout(kopyaSayac); kopyaSayac = null;
+  const kirliOnce = kopyaKirli(), tetik = S.kopya.tetik;
+  S.kopyaDurum = 'gonderiliyor'; S.kopyaKod = ''; kopyaCiz();
+  try {
+    if (S.mcp === undefined) S.mcp = (await claudeUse('mcp').catch(() => null)) || null;
+    if (!S.mcp || typeof S.mcp.callTool !== 'function') throw { code: 'yok' };
+    await S.mcp.callTool(KOPYA.sunucu, KOPYA.arac, { trigger_id: tetik }, { cache: false });
+    S.kopyaDurum = 'tamam';
+    if (kopyaKirli() === kirliOnce) kopyaKirliYaz(0);
+    S.db.doc('config/kopya').update({ istek: Date.now(), oto: true }).catch(() => {});
+  } catch (e) {
+    const kod = String((e && e.code) || 'hata').slice(0, 40);
+    S.kopyaKod = kod;
+    S.kopyaDurum = /^(yok|server_not_connected|not_in_manifest|not_granted|blocked_by_policy|capability_removed)$/.test(kod) ? 'yok'
+      : /^(approval_required|consent_required)$/.test(kod) ? 'izin' : 'hata';
+    if (!elle && S.kopyaDurum !== 'yok') bildir('Müdür bağlantısı güncellenemedi. Ayarlar › Paylaşım ve yedek bölümünden “Şimdi güncelle”ye basın.');
+  }
+  kopyaCiz();
+  if (S.kopyaDurum === 'tamam') kopyaPlanla();
+}
+function kopyaZaman(ms) {
+  try { return new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ms)); }
+  catch (e) { return new Date(ms).toLocaleString(); }
+}
+function kopyaCiz() {
+  const kok = $('#ay-kopya');
+  if (!kok) return;
+  if (!kopyaAcik()) { yerlestir(kok); kok.hidden = true; return; }
+  kok.hidden = false;
+  const oto = S.kopya.oto === true, son = +S.kopya.istek || 0, d = S.kopyaDurum;
+  const durum = d === 'gonderiliyor' ? 'İstek gönderiliyor…'
+    : d === 'tamam' ? 'İstek gönderildi; kopya birkaç dakika içinde güncellenir.'
+    : d === 'izin' ? 'Güncelleme için izniniz gerekiyor. “Şimdi güncelle”ye basıp çıkan pencerede izin verin.'
+    : d === 'yok' ? 'Bu cihazdan güncelleme başlatılamıyor. Sayfayı claude.ai üzerinde ya da Claude uygulamasında açıp yeniden deneyin; kopya yine de hafta içi 13:42 ve 21:42’de yenilenir.'
+    : d === 'hata' ? 'İstek gönderilemedi (' + S.kopyaKod + '). Biraz sonra yeniden deneyin.'
+    : (son ? 'Son güncelleme isteği: ' + kopyaZaman(son) + '.' : 'Henüz güncelleme istenmedi.') + (kopyaKirli() && oto ? ' Bekleyen değişiklik birkaç dakika içinde gönderilecek.' : '');
+  yerlestir(kok,
+    h('h3', null, 'Müdür bağlantısı'),
+    h('p', { style: 'margin:0 0 6px' }, oto
+      ? 'Hesap açmadan izlenen kopya, siz bir şey değiştirdikten birkaç dakika sonra kendiliğinden güncellenir. Güncelleme birkaç dakika sürer.'
+      : 'Hesap açmadan izlenen kopya şimdilik yalnızca hafta içi 13:42 ve 21:42’de yenileniyor. Değişikliklerden sonra kendiliğinden güncellenmesi için bir kez “Şimdi güncelle”ye basıp çıkan izni verin.'),
+    h('p', { class: 'hint', id: 'ay-kopya-durum', style: 'margin:0 0 8px' }, durum),
+    h('div', { class: 'dl-act', style: 'margin-top:0' }, h('button', { type: 'button', class: 'btn', 'data-fk': 'ay-kopya', disabled: d === 'gonderiliyor' ? '' : null, onclick: () => kopyaGonder(true) }, 'Şimdi güncelle')));
+}
 function cfgDuz() {
   const c = S.cfg;
   return { basla: c.basla, takip: c.takip || mondayOf(S.bugun), kapasite: c.kapasite, ek: c.ek, sik: Object.assign({}, c.sik),
@@ -1474,7 +1556,8 @@ function cizOzet() {
 
 /* ───────── çizim: ayarlar ───────── */
 let ayarImza = '';
-function cizAyarlar() {
+function cizAyarlar() { cizAyarlarIc(); kopyaCiz(); }
+function cizAyarlarIc() {
   const kok = $('#ay-ic');
   $('#ay-alt').textContent = !hazir() ? beklemeMetni('Ayarlar')
     : S.yaz ? 'Buradaki her değişiklik hemen kaydedilir; haftalık plan, özet ve hekim listesi kendiliğinden yeniden hesaplanır.'
@@ -1550,7 +1633,8 @@ function cizAyarlar() {
         h('p', { class: 'hint', style: 'margin:0' }, 'İşaretleme ve düzenlemeyi yalnızca siz ve Editor (düzenleyici) yaptığınız kişiler yapabilir; veritabanı başkalarının yazmasını reddeder.'))
       : h('p', { style: 'margin:0' }, 'Bu sayfayı yalnızca izliyorsunuz. Plan, görülen hekimler ve özet canlı güncellenir; işaretleme ve düzenleme sayfanın sahibine açıktır.'),
     S.dl ? h('div', { class: 'dl-act' }, h('button', { type: 'button', class: 'btn', id: 'ay-excel', onclick: excelIndir }, 'Excel olarak indir')) : null,
-    S.dl ? h('p', { class: 'hint' }, 'Hekim listesi, tüm ziyaret kayıtları, bu haftanın ve gelecek haftanın saatli planı tek dosyada iner.') : null);
+    S.dl ? h('p', { class: 'hint' }, 'Hekim listesi, tüm ziyaret kayıtları, bu haftanın ve gelecek haftanın saatli planı tek dosyada iner.') : null,
+    h('div', { class: 'kopya', id: 'ay-kopya', hidden: '' }));
   const kd = kurDugme();
   const mac = S.platform ? S.platform === 'darwin' : /Mac/i.test(navigator.platform || navigator.userAgent || '');
   const win = S.platform ? S.platform === 'win32' : /Win/i.test(navigator.platform || navigator.userAgent || '');
@@ -2142,7 +2226,7 @@ function abone() {
     for (const ds of snap.docs) if (ds.exists) m.set(ds.id, hekimOku(ds.id, ds.data()));
     S.docs = m; S.docsGeldi = true;
     if (!snap.metadata || !snap.metadata.fromCache) { S.kesin = true; S.yavas = false; clearTimeout(zaman); }
-    degisti();
+    degisti(); kopyaPlanla();
   }, hata);
   S.db.collection('plans').limit(400).onSnapshot(snap => {
     const m = new Map();
@@ -2156,9 +2240,15 @@ function abone() {
     S.cfgGeldi = true;
     degisti();
   }, hata);
+  if (!SNAP) S.db.doc('config/kopya').onSnapshot(snap => {               // yoksa ya da okunamazsa kopya bölümü hiç görünmez
+    const v = snap.exists ? snap.data() : null;
+    S.kopya = v && typeof v === 'object' ? v : null;
+    kopyaPlanla(); kopyaCiz();
+  }, () => { S.kopya = null; kopyaCiz(); });
 }
 function baglan() {
   const use = window.claude && typeof window.claude.use === 'function' ? n => Promise.resolve(window.claude.use(n)) : () => Promise.resolve(null);
+  claudeUse = use;
   const yavas = setTimeout(() => { if (S.veri === 'bekle') { S.yavas = true; cizUst(); } }, 10000);
   use('db').then(db => {
     clearTimeout(yavas);
@@ -2171,7 +2261,7 @@ function baglan() {
     let duz = false, sahip = false;
     try { duz = !!(await u.canEdit()); } catch (e) { /* yok say */ }
     try { sahip = !!(await u.isOwner()); } catch (e) { /* yok say */ }
-    S.yaz = duz || sahip; S.yazBilinen = true; ciz();
+    S.yaz = duz || sahip; S.yazBilinen = true; S.sahip = sahip; ciz(); kopyaPlanla();
   }).catch(() => { S.yaz = true; S.yazBilinen = false; ciz(); });
   use('downloads').then(dl => { S.dl = dl || null; ciz(); }).catch(() => {});
   use('desktop').then(d => { if (d) masaKur(d); }).catch(() => {});
