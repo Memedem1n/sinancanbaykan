@@ -1,0 +1,12 @@
+# Bu klasöre yalnızca aşağıdaki dosyalar girer; veritabanı dökümleri ve başka her şey dışarıda kalır.
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/snap.js
+!/data.enc
+!/tools/
+/tools/*
+!/tools/yenile.mjs
+!/tools/acik-anahtar.json
+!/tools/ayar.json

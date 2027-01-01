@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314181a'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Hekim ziyaret takibi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;700;800&family=Sofia+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{ /* Plan: hat föyü. Her bölge bir toplu taşıma hattı (kendi rengi ve kodu), her gün o hattın durak şeması; çevresi sakin mürekkep ve kâğıt. */
+  --paper:#f0f1ed; --surface:#fff; --ink:#14181a; --muted:#5c666b; --faint:#8b9499; --rule:#d7dad3; --soft:#e8eae4;
+  --crit:#b3261e; --crit-soft:#fae6e3; --ok:#1b7742; --ok-soft:#e0f1e6; --info:#27588f; --info-soft:#e3edf8; --warn:#8a5a00; --warn-soft:#f8eed6;
+  --l0:#b0267a; --l1:#1f5fbf; --l2:#0a7f86; --l3:#6a4bc9; --l4:#a86a12; --l5:#52606d; --l6:#8d5a3b; --l7:#3949ab;
+  --display:"Sofia Sans Condensed","Roboto Condensed","Arial Narrow",sans-serif; --body:"Sofia Sans","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif; color-scheme:light }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --paper:#101415; --surface:#191f21; --ink:#e9edeb; --muted:#9aa5a8; --faint:#6f7a7e; --rule:#2c3437; --soft:#232b2d;
+  --crit:#ff8a7d; --crit-soft:#3a1c19; --ok:#6fd49a; --ok-soft:#16301f; --info:#8db8ee; --info-soft:#17283b; --warn:#e6b450; --warn-soft:#33280f;
+  --l0:#f078bb; --l1:#73a7f7; --l2:#4cc6c8; --l3:#a994f5; --l4:#e3ac54; --l5:#a3b0bb; --l6:#cf9d7b; --l7:#93a2f0; color-scheme:dark } }
+:root[data-theme="dark"]{ --paper:#101415; --surface:#191f21; --ink:#e9edeb; --muted:#9aa5a8; --faint:#6f7a7e; --rule:#2c3437; --soft:#232b2d;
+  --crit:#ff8a7d; --crit-soft:#3a1c19; --ok:#6fd49a; --ok-soft:#16301f; --info:#8db8ee; --info-soft:#17283b; --warn:#e6b450; --warn-soft:#33280f;
+  --l0:#f078bb; --l1:#73a7f7; --l2:#4cc6c8; --l3:#a994f5; --l4:#e3ac54; --l5:#a3b0bb; --l6:#cf9d7b; --l7:#93a2f0; color-scheme:dark }
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 var(--body);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent}
+h1,h2,h3{text-wrap:balance}
+:focus-visible{outline:2px solid var(--l1);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:2px;padding:0 10px 0 8px;background:var(--surface);border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:13px 9px 10px;border-bottom:3px solid transparent;color:var(--muted);text-decoration:none;font:700 15.5px/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.tab.on{color:var(--ink);border-bottom-color:var(--ink)}
+.tab .s{display:none}
+.tabs-sp{flex:1;min-width:6px}
+.sync{flex:none;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.sync.taze{color:var(--ok);font-weight:600}
+.mode{flex:none;height:24px;margin-right:8px;padding:0 9px;border:1px solid var(--rule);border-radius:12px;background:var(--soft);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+@media (max-width:560px){.tab .l,.sync{display:none}.tab .s{display:inline}.mode{margin-right:0}
+  .sync.taze{display:block;position:fixed;top:9px;right:8px;z-index:6;padding:4px 10px;border-radius:12px;background:var(--ink);color:var(--paper);font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.25)}} /* telefonda her kayıttan sonra kısa süre görünür */
+.note{margin:12px 16px 0;padding:10px 12px;border:1px solid var(--rule);border-left:5px solid var(--info);border-radius:6px;background:var(--info-soft);font-size:14px}
+.note.crit{border-left-color:var(--crit);background:var(--crit-soft)}
+.snapbar{padding:7px 16px;border-bottom:1px solid var(--rule);background:var(--soft);color:var(--muted);font-size:12.5px;line-height:1.35}
+.snapbar b{color:var(--ink);font-weight:600}
+main{max-width:1160px;margin:0 auto;padding:18px 16px 80px}
+.load{padding:28px 4px;color:var(--muted)}
+.empty{margin:0;padding:14px 4px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 13px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn.danger{color:var(--crit);border-color:var(--crit)}
+.btn:disabled{opacity:.5;cursor:default}
+.lk{border:0;background:none;padding:4px 2px;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;color:var(--ink)}
+.lk.crit{color:var(--crit)}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:24px;padding:2px 9px;border-radius:12px;background:var(--soft);font-size:13px;font-weight:600;line-height:1.2}
+.chip.crit{background:var(--crit-soft);color:var(--crit)}
+.chip.info{background:var(--info-soft);color:var(--info)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.code{display:inline-grid;place-items:center;flex:none;min-width:32px;height:20px;padding:0 6px;border-radius:10px;background:var(--line,var(--muted));color:var(--surface);font:800 12.5px/1 var(--display);letter-spacing:.05em}
+.grp{display:inline-grid;place-items:center;flex:none;min-width:30px;height:21px;padding:0 5px;border-radius:4px;border:1.5px solid transparent;font:800 13px/1 var(--display);letter-spacing:.03em}
+.grp.A1{background:var(--ink);color:var(--paper)}
+.grp.A2{background:var(--muted);color:var(--paper)}
+.grp.A3{border-color:var(--ink)}
+.grp.B{border-color:var(--faint);color:var(--muted)}
+.grp.C{border-color:var(--faint);border-style:dashed;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:14px 16px 16px;min-width:0}
+.card h2{margin:0 0 10px;font:800 17px/1.1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.hint{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.pg-h{margin:0 0 4px;font:800 28px/1 var(--display);letter-spacing:.01em;text-transform:uppercase}
+.pg-s{margin:0 0 14px;font-size:13.5px;color:var(--muted)}
+.btn.sm{min-height:28px;margin-right:8px;padding:0 11px;border-radius:14px;font-size:13px}
+a.btn{text-decoration:none;color:var(--ink)}
+a.btn.pri{color:var(--paper)}
+.adim{margin:8px 0 0;padding-left:22px}
+.adim li{margin:4px 0}
+@media (max-width:900px){input,select,textarea{font-size:16px}} /* telefonda alana dokununca sayfa yakınlaşmasın */
+@media (pointer:coarse){.btn{min-height:42px}.btn.sm{min-height:32px}.seg button{min-height:40px}.tab{padding-top:15px;padding-bottom:12px}}
+</style>
+<nav class="tabs" aria-label="Bölümler">
+  <a class="tab on" href="#plan" data-tab="plan"><span class="l">Haftalık plan</span><span class="s">Plan</span></a>
+  <a class="tab" href="#hekimler" data-tab="hekimler">Hekimler</a>
+  <a class="tab" href="#ozet" data-tab="ozet">Özet</a>
+  <a class="tab" href="#ayarlar" data-tab="ayarlar">Ayarlar</a>
+  <span class="tabs-sp"></span>
+  <button type="button" class="btn sm" id="kur" hidden>Uygulama olarak kur</button>
+  <button type="button" class="mode" id="mode" hidden>Salt okunur</button>
+  <span class="sync" id="sync" role="status" aria-live="polite"></span>
+</nav>
+<div class="snapbar" id="snapbar" hidden></div>
+<div class="note" id="note" role="status" hidden></div>
+
+<main>
+
+<style>
+.wk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.wk-nav{display:flex;align-items:center;gap:8px;min-width:0}
+.ib{flex:none;width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid var(--rule);border-radius:8px;background:var(--surface);cursor:pointer}
+.wk-t{min-width:0}
+.wk-t h1{margin:0;font:800 28px/1 var(--display);letter-spacing:.01em;text-transform:uppercase}
+.wk-t p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+.wk-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{min-height:34px;padding:0 11px;border:0;background:none;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.wk-sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:16px 0 14px}
+.big{font:800 36px/1 var(--display);white-space:nowrap}
+.big small{font:600 15px/1 var(--body);color:var(--muted)}
+.prog{flex:1 1 160px;min-width:120px;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);transition:width .35s ease}
+.wk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.wk-note{flex:1 1 100%;margin:0;font-size:13.5px;color:var(--muted)}
+.wk-grid{display:grid;gap:14px}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.day{flex:0 0 148px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 8px;align-items:center;padding:9px 10px 9px 9px;border:1px solid var(--rule);border-left:6px solid var(--line,var(--faint));border-radius:8px;background:var(--surface);text-align:left;cursor:pointer}
+.day.on{border-color:var(--ink);border-left-color:var(--line,var(--ink));box-shadow:0 0 0 1px var(--ink)}
+.day .dn{font:800 17px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.day .dd b{color:var(--ok)}
+
+.day .dc{font:700 15px/1 var(--display);white-space:nowrap}
+.day .dd{grid-column:1/4;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day .db{grid-column:1/4;height:4px;border-radius:2px;background:var(--soft);overflow:hidden}
+.day .db i{display:block;height:100%;background:var(--line,var(--ink))}
+.day .dn .s,.day .dc .s{display:none}
+.day.off{opacity:.6}
+@media (max-width:560px){ /* telefon: bütün hafta tek bakışta */
+  .days{gap:5px}
+  .day{flex:1 0 48px;grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;padding:7px 2px 8px;border-left:1px solid var(--rule);border-top:5px solid var(--line,var(--faint));text-align:center}
+  .day.on{border-left-color:var(--ink);border-top-color:var(--line,var(--ink))}
+  .day .code,.day .dd,.day .dn .l{display:none}
+  .day .dn,.day .dn .s{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13.5px}
+  .day .dn b{padding:0 6px;border-radius:11px;font-size:19px;line-height:1.15}
+  .day.bugun .dn b{background:var(--ok);color:var(--surface)}
+  .day .dc{font-size:13.5px}
+  .day .dc .l{display:none}
+  .day .dc .s{display:inline}
+  .day .db{grid-column:auto;width:calc(100% - 10px)}
+}
+.sheet{min-width:0;background:var(--surface);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.sh-h{padding:14px 16px 12px;border-top:7px solid var(--line,var(--ink));border-bottom:1px solid var(--rule)}
+.sh-h h2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0;font:800 25px/1.05 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.sh-h .hat{margin:5px 0 0;font-weight:600}
+.sh-h .sl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.route{position:relative;padding:4px 14px 18px 0}
+.route::before{content:"";position:absolute;left:24px;top:20px;bottom:18px;width:4px;border-radius:2px;background:var(--line,var(--faint))}
+.route::after{content:"";position:absolute;left:18px;bottom:14px;width:16px;height:4px;border-radius:2px;background:var(--line,var(--faint))}
+.route.flat{padding-left:14px}
+.route.flat::before,.route.flat::after{display:none}
+.stn{position:relative;display:flex;align-items:center;gap:8px;padding:14px 0 6px 48px}
+.stn::before{content:"";position:absolute;left:17px;top:14px;width:18px;height:18px;border-radius:50%;border:4px solid var(--line,var(--faint));background:var(--surface)}
+.stn h3{margin:0;font:800 16.5px/1.1 var(--display);letter-spacing:.07em;text-transform:uppercase}
+.stn .sn{margin-left:auto;font:700 14px/1 var(--display);color:var(--muted)}
+.stop{margin:6px 0 8px 48px;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.stop-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 10px;background:var(--soft);font-size:13.5px}
+.stop-h b{font-weight:700}
+.stop-h span{color:var(--muted);white-space:nowrap}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-left:48px;padding:8px 0;border-bottom:1px solid var(--soft)}
+.route.flat .row{margin-left:0}
+.stop .row{margin-left:0;padding:8px 10px}
+.stop .row:last-child{border-bottom:0}
+.tick{position:relative;width:30px;height:30px;display:grid;place-items:center;padding:0;border-radius:50%;border:2.5px solid var(--line,var(--muted));background:var(--surface);color:var(--surface);cursor:pointer}
+.tick::after,.nb::after{content:"";position:absolute;inset:-8px} /* parmakla basılacak alan görünenden geniş */
+.tick.on{background:var(--ok);border-color:var(--ok);animation:pop .28s ease}
+.tick.ro{cursor:default}
+.row.miss .tick{border-style:dashed;border-color:var(--crit)}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.who{display:block;min-width:0;padding:2px 0;border:0;background:none;text-align:left;cursor:pointer}
+.nm{display:block;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.sub{display:block;font-size:13px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+.st{display:block;font-size:12.5px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+.st.crit{color:var(--crit);font-weight:600}
+.st.info{color:var(--info);font-weight:600}
+.st.ok{color:var(--ok);font-weight:600}
+.st .nt{font-weight:400;color:var(--muted)}
+.row.done .nm{color:var(--muted)}
+.rt{display:flex;align-items:center;gap:4px}
+.nb{position:relative;width:30px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:6px;background:none;color:var(--muted);cursor:pointer}
+.sep{margin:10px 0 2px;padding:6px 0 0;border-top:2px dashed var(--rule);font-size:12.5px;font-weight:600;color:var(--muted)}
+.route:not(.flat) .sep{margin-left:48px}
+.sh-f{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 16px;border-top:1px solid var(--rule)}
+.sh-x{padding:14px 16px;color:var(--muted)}
+.dur{position:relative;margin-left:48px}
+.dur>.row,.dur>.stop{margin-left:0}
+.dur>.stop{margin-top:6px;margin-bottom:8px}
+.tm{position:absolute;left:-46px;top:12px;z-index:1;width:44px;height:22px;display:grid;place-items:center;padding:0;border:1.5px solid var(--line,var(--faint));border-radius:11px;background:var(--surface);color:var(--ink);font:800 13px/1 var(--display);letter-spacing:.02em}
+button.tm{cursor:pointer}
+button.tm::after{content:"";position:absolute;inset:-9px -2px}
+.tm.fix{background:var(--ink);border-color:var(--ink);color:var(--paper)} /* elle verilen saat */
+.ogle{margin:8px 0 2px 48px;padding:5px 0;border-top:1px dashed var(--rule);border-bottom:1px dashed var(--rule);font-size:12.5px;color:var(--muted)}
+.tick.add{border-style:dashed;border-color:var(--muted);color:var(--ink)}
+button.chip{border:0;cursor:pointer}
+.sug{border-top:1px solid var(--rule)}
+.sug>summary{padding:12px 16px;font-weight:600;cursor:pointer}
+.sug .route{padding:0 14px 12px}
+.sug-g{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding:6px 10px;border-radius:6px;background:var(--soft);font-size:13.5px}
+@media (min-width:900px){
+  .wk-grid{grid-template-columns:272px minmax(0,1fr);align-items:start}
+  .days{flex-direction:column;overflow:visible;padding:0;position:sticky;top:54px}
+  .day{flex:none}
+}
+</style>
+<section id="v-plan">
+  <div class="wk-bar">
+    <div class="wk-nav">
+      <button type="button" class="ib" id="wk-prev" aria-label="Önceki hafta"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="wk-t"><h1 id="wk-t">Haftalık plan</h1><p id="wk-s">Plan yükleniyor…</p></div>
+      <button type="button" class="ib" id="wk-next" aria-label="Sonraki hafta"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="wk-tools">
+      <button type="button" class="btn pri" id="wk-ekle" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ziyaret ekle</button>
+      <button type="button" class="btn" id="wk-now" hidden>Bu haftaya dön</button>
+      <div class="seg" id="wk-sira" role="group" aria-label="Sıralama">
+        <button type="button" data-sira="rota" class="on" aria-pressed="true">Saat sırası</button>
+        <button type="button" data-sira="oncelik" aria-pressed="false">Öncelik sırası</button>
+      </div>
+    </div>
+  </div>
+  <div class="wk-sum" id="wk-sum"></div>
+  <div class="wk-grid">
+    <div class="days" id="wk-days" role="group" aria-label="Haftanın günleri"></div>
+    <div class="sheet" id="wk-sheet"><p class="load">Hekim listesi yükleniyor…</p></div>
+  </div>
+</section>
+
+<style>
+.flt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.flt input,.flt select{min-width:0;height:38px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
+.flt input{grid-column:1/3}
+.flt .btn{grid-column:1/3}
+.cnt{margin:0 0 8px;font-size:13.5px;color:var(--muted)}
+.hk{background:var(--surface);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.hk-r{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"a g" "b d";gap:5px 10px;align-items:center;width:100%;padding:10px 12px 10px 10px;border:0;border-left:5px solid var(--line,var(--rule));border-bottom:1px solid var(--soft);background:none;text-align:left;cursor:pointer}
+.hk-r:last-child{border-bottom:0}
+.hk-a{grid-area:a;min-width:0}
+.hk-a b{display:block;line-height:1.2;overflow-wrap:anywhere}
+.hk-a span{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.hk-b{grid-area:b;display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;color:var(--muted)}
+.hk-r .grp{grid-area:g;justify-self:end}
+.hk-r .chip{grid-area:d;justify-self:end;text-align:right}
+.hk-t{display:none;font-size:13.5px}
+.hk-t small{display:block;font-size:11.5px;color:var(--muted)}
+@media (min-width:860px){
+  .flt{grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto}
+  .flt input,.flt .btn{grid-column:auto}
+  .hk-r{grid-template-columns:minmax(0,2.3fr) minmax(0,1.2fr) 44px 86px 86px minmax(0,1.5fr);grid-template-areas:"a b g s v d";gap:10px}
+  .hk-r .grp{justify-self:start}
+  .hk-t{display:block}
+  .hk-t.s{grid-area:s}
+  .hk-t.v{grid-area:v}
+}
+</style>
+<section id="v-hekimler" hidden>
+  <h1 class="pg-h">Hekimler</h1>
+  <p class="pg-s">Sıradaki ziyaret, son ziyaret tarihine grubun sıklığı eklenerek hesaplanır.</p>
+  <div class="flt">
+    <input type="search" id="f-q" placeholder="Hekim, branş, ünite veya semt ara" aria-label="Hekim ara" autocomplete="off">
+    <select id="f-grup" aria-label="Grup"><option value="">Tüm gruplar</option><option>A1</option><option>A2</option><option>A3</option><option>B</option><option>C</option></select>
+    <select id="f-bolge" aria-label="Hat"><option value="">Tüm hatlar</option></select>
+    <select id="f-durum" aria-label="Durum"><option value="">Tüm durumlar</option><option value="gec">Gecikenler</option><option value="yakin">7 gün içinde</option><option value="ilk">İlk ziyaret bekleyenler</option><option value="planli">Planlı</option><option value="disi">Rota dışı</option></select>
+    <button type="button" class="btn pri" id="yeni-hekim" hidden>Yeni hekim</button>
+  </div>
+  <p class="cnt" id="hk-say"></p>
+  <div class="hk" id="hk-liste"><p class="load">Hekim listesi yükleniyor…</p></div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0 0 16px;border-top:3px solid var(--ink);border-bottom:1px solid var(--rule)}
+.kpi{padding:12px 12px 12px 0;min-width:0}
+.kpi+.kpi{padding-left:12px;border-left:1px solid var(--rule)}
+.kpi:nth-child(n+3){border-top:1px solid var(--rule)}
+.kpi:nth-child(3){padding-left:0;border-left:0}
+.kpi small{display:block;font:700 13px/1.1 var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.kpi b{display:block;margin:6px 0 2px;font:800 38px/1 var(--display)}
+.kpi b.crit{color:var(--crit)}
+.kpi span{font-size:13px;color:var(--muted)}
+.oz-grid{display:grid;gap:14px}
+.bars{display:flex;align-items:flex-end;gap:10px;overflow-x:auto;padding-bottom:2px}
+.bar{flex:1 0 56px;max-width:96px;display:flex;flex-direction:column;gap:5px;padding:0;border:0;background:none;text-align:center;cursor:pointer}
+.bar-v{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.bar-v b{font:800 17px/1 var(--display);color:var(--ink)}
+.bar-c{display:flex;flex-direction:column;justify-content:flex-end;height:120px;border-bottom:2px solid var(--ink)}
+.bar-c i{display:block;min-height:0}
+.s-g{background:var(--ok)}
+.s-d{background:var(--info)}
+.s-k{background:var(--soft);box-shadow:inset 0 0 0 1px var(--rule)}
+.bar-l{font-size:12.5px;white-space:nowrap}
+.bar.cur .bar-l{font-weight:700}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+.lgd i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px;vertical-align:-1px}
+.tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--soft)}
+.tr:last-child{border-bottom:0}
+.tr .t1{min-width:0;font-weight:600;overflow-wrap:anywhere}
+.tr .t1 small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+.tr .t2{font:700 15px/1 var(--display);white-space:nowrap;text-align:right}
+.tr .t2 small{display:block;margin-top:3px;font:400 12px/1 var(--body);color:var(--muted)}
+.stk{grid-column:1/4;display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--soft)}
+.stk i{display:block;height:100%}
+.ls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;padding:9px 0;border:0;border-bottom:1px solid var(--soft);background:none;text-align:left;cursor:pointer}
+.ls:last-of-type{border-bottom:0}
+.ls b{display:flex;align-items:center;gap:6px;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.ls small{grid-column:1/3;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.ls .r{font:700 14px/1 var(--display);white-space:nowrap}
+.ls .r.crit{color:var(--crit)}
+@media (min-width:860px){
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .kpi:nth-child(n+3){border-top:0}
+  .kpi:nth-child(3){padding-left:12px;border-left:1px solid var(--rule)}
+  .oz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .oz-grid .wide{grid-column:1/3}
+}
+</style>
+<section id="v-ozet" hidden>
+  <h1 class="pg-h">Özet</h1>
+  <p class="pg-s" id="oz-alt">Ziyaret durumu yükleniyor…</p>
+  <div class="kpis" id="oz-kpi"></div>
+  <div class="oz-grid">
+    <div class="card wide"><h2>Haftalık ziyaretler</h2><div class="bars" id="oz-hafta"></div>
+      <p class="lgd"><span><i class="s-g"></i>Planlanıp görülen</span><span><i class="s-d"></i>Plan dışı görülen</span><span><i class="s-k"></i>Görülmeyen</span></p></div>
+    <div class="card"><h2>Gruplara göre</h2><div id="oz-grup"></div>
+      <p class="lgd"><span><i class="s-g"></i>Vadesinde</span><span><i class="s-d"></i>İlk ziyaret bekliyor</span><span><i style="background:var(--crit)"></i>Gecikmiş</span></p></div>
+    <div class="card"><h2>Hatlara göre</h2><div id="oz-hat"></div></div>
+    <div class="card"><h2>En çok gecikenler</h2><div id="oz-gec"></div></div>
+    <div class="card"><h2>Son ziyaretler</h2><div id="oz-son"></div></div>
+  </div>
+</section>
+
+<style>
+.ay{display:grid;gap:14px}
+.fld{display:grid;grid-template-columns:auto minmax(0,1fr) 84px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--soft)}
+.fld:last-of-type{border-bottom:0}
+.fld label{min-width:0}
+.fld label small{display:block;font-size:12.5px;color:var(--muted)}
+.fld.two{grid-template-columns:minmax(0,1fr) 150px}
+.ay input,.ay select{width:100%;min-width:0;height:36px;padding:0 8px;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
+.ay input:disabled,.ay select:disabled{opacity:.7}
+.tkv-w{overflow-x:auto}
+.tkv{width:100%;min-width:640px;border-collapse:collapse}
+.tkv th{padding:4px 4px 6px;font:700 13px/1 var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left}
+.tkv td{padding:3px 4px}
+.tkv td:first-child,.tkv th:first-child{white-space:nowrap;padding-left:0}
+.tkv select{padding:0 2px 0 6px;font-size:13.5px;border-left:5px solid var(--line,var(--rule))}
+@media (max-width:900px){.tkv select{font-size:16px}}
+.yk{width:100%;border-collapse:collapse;font-size:14px}
+.yk th{padding:4px 6px 6px;font:700 12.5px/1.1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right}
+.yk td{padding:7px 6px;border-top:1px solid var(--soft);text-align:right;white-space:nowrap}
+.yk th:first-child,.yk td:first-child{text-align:left;padding-left:0;white-space:normal}
+.yk td.crit{color:var(--crit);font-weight:700}
+@media (min-width:860px){.ay{grid-template-columns:repeat(2,minmax(0,1fr))}.ay .wide{grid-column:1/3}.fl2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}}
+</style>
+<section id="v-ayarlar" hidden>
+  <h1 class="pg-h">Ayarlar</h1>
+  <p class="pg-s" id="ay-alt">Buradaki her değişiklik hemen kaydedilir; haftalık plan, özet ve hekim listesi kendiliğinden yeniden hesaplanır.</p>
+  <div class="ay" id="ay-ic"><p class="load">Ayarlar yükleniyor…</p></div>
+</section>
+
+</main>
+
+<style>
+dialog{width:min(580px,calc(100% - 24px));max-height:88%;padding:0;border:0;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.4);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(8,12,13,.58)}
+#dlg-ic{display:flex;flex-direction:column;min-height:0;flex:1}
+.dl-h{display:flex;align-items:flex-start;gap:10px;padding:14px 12px 10px 16px;border-top:7px solid var(--line,var(--ink))}
+.dl-t{flex:1;min-width:0}
+.dl-t h2{margin:0;font:800 24px/1.05 var(--display);letter-spacing:.02em;text-transform:uppercase;overflow-wrap:anywhere}
+.dl-t p{margin:4px 0 0;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+.dl-b{padding:2px 16px 18px;overflow:auto;min-height:0}
+.dl-b h3{margin:16px 0 6px;font:800 15px/1.1 var(--display);letter-spacing:.07em;text-transform:uppercase}
+.dl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:0}
+.kv div{min-width:0}
+.kv dt{font-size:12px;color:var(--muted)}
+.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.fn{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--line,var(--rule));background:var(--soft);border-radius:0 6px 6px 0}
+.fn b{display:block;font-size:12px;color:var(--muted)}
+.fn p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ze{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px}
+.ze .btn{grid-column:1/3}
+.dl-b input,.dl-b select,.dl-b textarea{width:100%;min-width:0;min-height:38px;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
+.dl-b textarea{min-height:92px;resize:vertical}
+.dl-b input[type="checkbox"]{width:18px;min-height:18px;height:18px;padding:0;margin:0}
+.gl{list-style:none;margin:0;padding:0}
+.gl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--soft)}
+.gl li:last-child{border-bottom:0}
+.gl-t{font-weight:600}
+.gl-n{grid-column:1/2;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.gl-a{grid-row:1/3;grid-column:2;display:flex;gap:8px;white-space:nowrap}
+.dl-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.dl-msg{margin:10px 0 0;padding:8px 10px;border-radius:6px;background:var(--soft);font-size:13.5px}
+.dl-msg.crit{background:var(--crit-soft);color:var(--crit)}
+.frm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.frm label{display:block;min-width:0;font-size:13px;font-weight:600}
+.frm label span{display:block;margin-bottom:3px}
+.frm .full{grid-column:1/3}
+.frm .chk{display:flex;align-items:center;gap:8px;font-weight:500;font-size:14px}
+.pick{margin-top:8px;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.pick button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:9px 10px;border:0;border-bottom:1px solid var(--soft);background:none;text-align:left;cursor:pointer}
+.pick button:last-child{border-bottom:0}
+.pick b{display:block;overflow-wrap:anywhere}
+.pick small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--soft);cursor:pointer}
+.dl-b .opt input[type="checkbox"]{flex:none;margin-top:2px}
+.opt b{display:block}
+.opt small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
+.pick .pk-g{background:var(--soft)}
+.pick button:disabled{opacity:.5;cursor:default}
+.fn .lk{display:block;margin-top:4px;padding-left:0}
+.gate{grid-column:1/-1;max-width:560px;margin:18px auto;padding:18px 20px;border:1px solid var(--rule);border-radius:10px;background:var(--surface)}
+.sheet .gate{max-width:none;margin:0;border:0;border-radius:0}
+.gate h2{margin:0 0 8px;font:800 22px/1.15 var(--display);letter-spacing:.01em;text-transform:uppercase}
+.gate p{margin:0 0 8px}
+.gate ol{margin:0 0 10px;padding-left:22px}
+.gate li{margin:3px 0}
+.toast{position:fixed;left:50%;bottom:18px;z-index:40;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:14px;box-shadow:0 8px 28px rgba(0,0,0,.35);transform:translateX(-50%)}
+.toast button{flex:none;padding:4px;border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+@media (max-width:560px){
+  dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:14px 14px 0 0}
+  .ze{grid-template-columns:1fr}.ze .btn{grid-column:auto}
+}
+</style>
+<dialog id="dlg" aria-labelledby="dlg-baslik"><div id="dlg-ic"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-m"></span><button type="button" id="toast-b" hidden></button></div>
+
+<script src="snap.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* ───────── yardımcılar ───────── */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const pad = n => String(n).padStart(2, '0');
+const str = v => (typeof v === 'string' ? v.trim() : '');
+const trKucuk = s => (s || '').toLocaleLowerCase('tr-TR').trim();
+const trCmp = (a, b) => (a || '').localeCompare(b || '', 'tr');
+const sade = s => trKucuk(s).replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[âà]/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u');
+const tekBosluk = s => (s || '').trim().replace(/\s+/g, ' ');
+
+function ekle(el, kids) {
+  for (const c of kids) {
+    if (c == null || c === false || c === true) continue;
+    if (Array.isArray(c)) ekle(el, c);
+    else el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+}
+/* Düğüm kurucu: veritabanından gelen her değer metin düğümü olarak eklenir, HTML olarak yorumlanmaz. */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  let deger;
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'value') deger = v;
+    else if (typeof v === 'function' && k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, '');
+    else el.setAttribute(k, String(v));
+  }
+  ekle(el, kids);
+  if (deger !== undefined) el.value = String(deger);
+  return el;
+}
+const IKON = {
+  check: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  kapat: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  not: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 2.5h10v7.5l-3 3H3zM10 13v-3h3M5.5 5.5h5M5.5 8h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  arti: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  eksi: '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 8h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+};
+function ikon(ad) { const t = document.createElement('template'); t.innerHTML = IKON[ad]; return t.content.firstChild; }
+
+/* İçeriği değiştirirken klavye odağını ve yatay kaydırmayı korur. */
+function yerlestir(kok, ...dugumler) {
+  const a = document.activeElement;
+  const fk = a && kok.contains(a) ? a.getAttribute('data-fk') : null;
+  const sol = kok.scrollLeft;
+  const liste = [];
+  (function duz(x) { for (const c of x) { if (c == null || c === false) continue; if (Array.isArray(c)) duz(c); else liste.push(c); } })(dugumler);
+  kok.replaceChildren(...liste);
+  if (sol) kok.scrollLeft = sol;
+  if (fk) { const y = kok.querySelector('[data-fk="' + fk.replace(/[^\w-]/g, '') + '"]'); if (y) y.focus({ preventScroll: true }); }
+}
+
+/* ───────── tarih ───────── */
+const GUN_KISA = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+const GUN_UZUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+const AY_KISA = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const AY_UZUN = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+function parseISO(s) { const p = s.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
+function toISO(d) { return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); }
+function isISO(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(parseISO(s)) && toISO(parseISO(s)) === s; }
+function addDays(iso, n) { const d = parseISO(iso); d.setUTCDate(d.getUTCDate() + n); return toISO(d); }
+function diffDays(a, b) { return Math.round((parseISO(a) - parseISO(b)) / 86400000); }
+function dow(iso) { return (parseISO(iso).getUTCDay() + 6) % 7; }           // 0 = Pazartesi
+function mondayOf(iso) { return addDays(iso, -dow(iso)); }
+function todayISO() {
+  try {
+    const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    if (isISO(p)) return p;
+  } catch (e) { /* yerel saate düş */ }
+  const n = new Date();
+  return n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate());
+}
+function tarihKisa(iso) {
+  if (!iso) return '—';
+  const p = iso.split('-');
+  return (+p[2]) + ' ' + AY_KISA[+p[1] - 1] + (Math.abs(diffDays(iso, S.bugun)) > 200 ? ' ' + p[0] : '');
+}
+function tarihGun(iso) { return GUN_KISA[dow(iso)] + ' ' + tarihKisa(iso); }
+function tarihTam(iso) { const p = iso.split('-'); return GUN_KISA[dow(iso)] + ' ' + (+p[2]) + ' ' + AY_KISA[+p[1] - 1] + ' ' + p[0]; }
+function tarihUzun(iso) { const p = iso.split('-'); return (+p[2]) + ' ' + AY_UZUN[+p[1] - 1] + ' ' + p[0]; }
+function haftaBaslik(mon) {
+  const a = mon.split('-'), b = addDays(mon, 4).split('-');
+  return a[1] === b[1] ? (+a[2]) + ' – ' + (+b[2]) + ' ' + AY_UZUN[+b[1] - 1] : (+a[2]) + ' ' + AY_UZUN[+a[1] - 1] + ' – ' + (+b[2]) + ' ' + AY_UZUN[+b[1] - 1];
+}
+
+/* ───────── durum ───────── */
+const GRUPLAR = ['A1', 'A2', 'A3', 'B', 'C'];
+const GRUP_ACIKLAMA = { A1: 'En yüksek potansiyel', A2: 'Yüksek potansiyel', A3: 'Diğer A', B: 'B grubu', C: 'C grubu' };
+const VARSAYILAN_SIK = { A1: 7, A2: 14, A3: 28, B: 28, C: 56 };
+const TABLAR = ['plan', 'hekimler', 'ozet', 'ayarlar'];
+/* Claude dışında yayımlanan salt okunur kopya (snap.js doldurur): { at, yenileme, err }. Claude içinde hep null. */
+const SNAP = window.__HZT_SNAP && typeof window.__HZT_SNAP === 'object' ? window.__HZT_SNAP : null;
+const S = {
+  db: null, dl: null,
+  masa: null, masaIci: false, kur: 'unavailable', kurMesaj: '', platform: '',   // masaüstü uygulaması: API, kendi penceresinde mi, kurulum durumu, işletim sistemi
+  veri: 'bekle',                 // bekle | var | yok | hata
+  yaz: false, yazBilinen: false, yazRed: false,
+  docs: new Map(), docsGeldi: false, kesin: false, yavas: false,
+  cfg: null, cfgVar: false, cfgGeldi: false,
+  tab: 'plan', hafta: '', gun: null, sira: 'rota',
+  f: { q: '', grup: '', bolge: '', durum: '' },
+  planlar: new Map(), planGeldi: false, oneriAcik: false,   // haftalık planlardaki elle değişiklikler (plans/<pazartesi>)
+  rev: 0, bugun: todayISO(), bekleyen: 0, sonKayit: 0
+};
+
+function sayi(v, varsayilan, alt, ust) { const n = Math.round(Number(v)); return (typeof v === 'number' || (typeof v === 'string' && v !== '')) && n >= alt && n <= ust ? n : varsayilan; }
+function dkOku(s, yoksa) {                 // "08:30" → gün içi dakika
+  const m = typeof s === 'string' ? /^(\d{1,2}):(\d{2})$/.exec(s.trim()) : null;
+  return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : yoksa;
+}
+function dkYaz(n) { return pad(Math.floor(n / 60)) + ':' + pad(n % 60); }
+function cfgOku(c) {
+  c = c && typeof c === 'object' ? c : {};
+  const o = {
+    basla: isISO(c.basla) ? mondayOf(c.basla) : mondayOf(S.bugun),
+    takip: isISO(c.takip) ? mondayOf(c.takip) : '',
+    kapasite: sayi(c.kapasite, 8, 1, 60), ek: sayi(c.ek, 5, 0, 30),
+    mesaiBas: dkOku(c.mesaiBas, 510), mesaiBit: dkOku(c.mesaiBit, 1020),          // 08:30 – 17:00
+    sureKurum: sayi(c.sureKurum, 25, 5, 120), sureKurum2: sayi(c.sureKurum2, 15, 5, 120), sureTek: sayi(c.sureTek, 30, 5, 180),
+    yolSemt: sayi(c.yolSemt, 10, 0, 120), yolHat: sayi(c.yolHat, 20, 0, 180), yolUzak: sayi(c.yolUzak, 40, 0, 240),
+    ogleBas: dkOku(c.ogleBas, 750), ogleSure: sayi(c.ogleSure, 60, 0, 180),
+    sik: {}, takvim: {}, bolgeler: [], semtler: {}
+  };
+  if (o.mesaiBit < o.mesaiBas + 60) { o.mesaiBas = 510; o.mesaiBit = 1020; }
+  for (const g of GRUPLAR) o.sik[g] = sayi(c.sik && c.sik[g], VARSAYILAN_SIK[g], 1, 365);
+  for (let w = 1; w <= 4; w++) {
+    const a = c.takvim && c.takvim['h' + w];
+    o.takvim['h' + w] = [0, 1, 2, 3, 4].map(i => (Array.isArray(a) && typeof a[i] === 'string' ? a[i] : ''));
+  }
+  if (Array.isArray(c.bolgeler)) for (const b of c.bolgeler) if (typeof b === 'string' && b && !o.bolgeler.includes(b)) o.bolgeler.push(b);
+  if (c.semtler && typeof c.semtler === 'object') for (const k in c.semtler) if (Array.isArray(c.semtler[k])) o.semtler[k] = c.semtler[k].filter(x => typeof x === 'string');
+  return o;
+}
+S.cfg = cfgOku(null);
+
+function hekimOku(id, d) {
+  d = d && typeof d === 'object' ? d : {};
+  const z = d.z && typeof d.z === 'object' ? d.z : {};
+  const v = [];
+  for (const k in z) if (z[k] && isISO(k)) v.push(k);
+  v.sort();
+  const bolge = str(d.bolge);
+  return {
+    id, ad: tekBosluk(str(d.ad)) || '(adsız)', brans: str(d.brans), unite: str(d.unite), semt: str(d.semt), bolge,
+    grup: GRUPLAR.includes(d.grup) ? d.grup : 'B', sinif: str(d.sinif), rotada: d.rotada !== false, not: str(d.not),
+    v0: isISO(d.v0) ? d.v0 : '', ek: isISO(d.ek) ? d.ek : '',
+    sik: typeof d.sik === 'number' && d.sik >= 1 && d.sik <= 365 ? Math.round(d.sik) : 0,
+    z, v
+  };
+}
+function ziyaretNotu(d, t) { const z = d.z[t]; return z && typeof z === 'object' && typeof z.n === 'string' ? z.n.trim() : ''; }
+/* Haftalık planda elle yapılan değişiklikler: plans/<pazartesi> belgesi.
+   p[hekim] = { g: gün ('YYYY-AA-GG') ya da '-' (bu hafta plandan çıkarıldı), s: durağına elle verilen saat ('SS:DD') };
+   e[gün] = elle planlanan gün (otomatik öneri kapalı); t[gün] = tatil / izin. Silinen değer null yazılır. */
+const BOS_PLAN = { p: {}, e: {}, t: {}, var: false };
+function planOku(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const o = { p: {}, e: {}, t: {}, var: true };
+  if (d.p && typeof d.p === 'object') for (const id in d.p) {
+    const x = d.p[id];
+    if (!x || typeof x !== 'object') continue;
+    const g = x.g === '-' ? '-' : isISO(x.g) ? x.g : '', sa = dkOku(x.s, -1);
+    if (g || sa >= 0) o.p[id] = { g, s: sa };
+  }
+  for (const a of ['e', 't']) if (d[a] && typeof d[a] === 'object') for (const t in d[a]) if (d[a][t] === true && isISO(t)) o[a][t] = true;
+  return o;
+}
+function planAl(mon) { return S.planlar.get(mon) || BOS_PLAN; }
+
+/* ───────── hat (bölge) yardımcıları ───────── */
+let bolgeOnbellek = null;
+function bolgeListesi() {
+  if (bolgeOnbellek) return bolgeOnbellek;
+  const l = S.cfg.bolgeler.slice();
+  const ek = new Set();
+  for (const d of S.docs.values()) if (d.bolge && !l.includes(d.bolge)) ek.add(d.bolge);
+  for (const w in S.cfg.takvim) for (const b of S.cfg.takvim[w]) if (b && !l.includes(b)) ek.add(b);
+  return (bolgeOnbellek = l.concat(Array.from(ek).sort(trCmp)));
+}
+function hatRenk(b) { const i = b ? bolgeListesi().indexOf(b) : -1; return i < 0 ? '' : 'var(--l' + (i % 8) + ')'; }
+function hatStil(b) { const r = hatRenk(b); return r ? '--line:' + r : null; }
+function hatKod(b) {
+  if (!b) return '–';
+  const p = b.split(/[\s\-–/]+/).filter(Boolean);
+  return p.slice(0, 3).map(x => x.charAt(0).toLocaleUpperCase('tr-TR')).join('');
+}
+function hatRozet(b) { return h('span', { class: 'code', style: hatStil(b), title: b }, hatKod(b)); }
+function grupRozet(d) { return h('span', { class: 'grp ' + d.grup, title: d.grup + ' · ' + sikGun(d) + ' günde 1' }, d.grup); }
+
+/* ───────── plan mantığı ───────── */
+const GENEL_UNITE = new Set(['', 'klinik', 'muayehane', 'muayenehane', 'belirtilmemiş', 'belirtilmemis']);
+function sikGun(d) { return d.sik || S.cfg.sik[d.grup] || 28; }
+function sonZiyaret(d, once) {            // once verilirse o tarihten ÖNCEKİ son ziyaret
+  const v = d.v;
+  if (!once) return v.length ? v[v.length - 1] : '';
+  for (let i = v.length - 1; i >= 0; i--) if (v[i] < once) return v[i];
+  return '';
+}
+function vadeTarihi(d, son) { return son ? addDays(son, sikGun(d)) : (d.v0 || d.ek || S.cfg.basla); }
+function dongu(mon) { const n = Math.round(diffDays(mon, S.cfg.basla) / 7); return ((n % 4) + 4) % 4; }
+function kurum(d) { const u = trKucuk(d.unite); return GENEL_UNITE.has(u) ? '' : u; }
+function durakKey(d) { const k = kurum(d); return k ? trKucuk(d.bolge) + '|' + trKucuk(d.semt) + '|' + k : 'tek|' + d.id; }
+function semtSira(d) {
+  const a = S.cfg.semtler[d.bolge];
+  if (!a) return 999;
+  const s = trKucuk(d.semt);
+  const i = a.findIndex(x => trKucuk(x) === s);
+  return i < 0 ? 999 : i;
+}
+function rotaKarsilastir(a, b) {          // aynı hat içinde: semt sırası → kurum → ad
+  return (semtSira(a) - semtSira(b)) || trCmp(trKucuk(a.semt), trKucuk(b.semt)) ||
+    ((kurum(a) ? 0 : 1) - (kurum(b) ? 0 : 1)) || trCmp(kurum(a), kurum(b)) || trCmp(a.ad, b.ad);
+}
+function oncelikKarsilastir(a, b) {       // hafta sonuna kadar kaç tur gecikmiş olacağı → grup → ad
+  return (b.oran - a.oran) || (GRUPLAR.indexOf(a.d.grup) - GRUPLAR.indexOf(b.d.grup)) || trCmp(a.d.ad, b.d.ad);
+}
+
+/* Durak: aynı kurumdaki hekimler tek durak, muayenehane hekimi kendi başına bir durak. */
+function durakla(kalemler) {
+  const m = new Map();
+  for (const k of kalemler) {
+    const key = durakKey(k.d);
+    let s = m.get(key);
+    if (!s) { s = { key, kalemler: [], kurum: !!kurum(k.d), ad: k.d.unite, semt: k.d.semt, bolge: k.d.bolge, sabit: -1, bas: 0, bit: 0, oran: -1e9 }; m.set(key, s); }
+    s.kalemler.push(k);
+    if (k.saat >= 0 && (s.sabit < 0 || k.saat < s.sabit)) s.sabit = k.saat;
+    if (k.oran > s.oran) s.oran = k.oran;
+  }
+  const l = Array.from(m.values());
+  for (const s of l) s.kalemler.sort((a, b) => trCmp(a.d.ad, b.d.ad));
+  return l;
+}
+function durakSure(s, ana) {              // günün ana hastanesi (sabah bloğu) hekim başına daha uzun sürer; öteki kurumlar kısa uğramadır
+  const n = s.kalemler.length;
+  return n * (s === ana ? S.cfg.sureKurum : s.kurum && n > 1 ? S.cfg.sureKurum2 : S.cfg.sureTek);
+}
+function yolSure(a, b) { return !a || a.key === b.key ? 0 : a.bolge !== b.bolge ? S.cfg.yolUzak : trKucuk(a.semt) !== trKucuk(b.semt) ? S.cfg.yolHat : S.cfg.yolSemt; }
+function anaDurak(duraklar) {             // günün ana hastanesi: en çok hekimi olan kurum
+  let ana = null;
+  for (const s of duraklar) {
+    if (!s.kurum || s.kalemler.length < 2) continue;
+    if (!ana || s.kalemler.length > ana.kalemler.length || (s.kalemler.length === ana.kalemler.length && rotaKarsilastir(s.kalemler[0].d, ana.kalemler[0].d) < 0)) ana = s;
+  }
+  return ana;
+}
+/* Saat verilmemiş durakların sırası: ana hastane başta; sonra aynı hatta yakın uçtan karşı uca; en son başka hatlar. */
+function dogalSira(duraklar, gunBolge) {
+  const ana = anaDurak(duraklar), bl = bolgeListesi();
+  const anaB = ana ? ana.bolge : gunBolge;
+  const m = ana ? semtSira(ana.kalemler[0].d) : 999;
+  let asagi = true;
+  if (m < 999) {
+    let lo = m, hi = m;
+    for (const s of duraklar) {
+      if (s === ana || s.bolge !== anaB) continue;
+      const x = semtSira(s.kalemler[0].d);
+      if (x < 999) { if (x < lo) lo = x; if (x > hi) hi = x; }
+    }
+    asagi = (m - lo) <= (hi - m);
+  }
+  const anahtar = s => {
+    if (s === ana) return -1;
+    const x = semtSira(s.kalemler[0].d);
+    if (s.bolge !== anaB) { const i = bl.indexOf(s.bolge); return 10000 + (i < 0 ? 99 : i) * 1000 + x; }
+    if (m >= 999) return x;
+    if (x >= 999) return 5000;
+    if (x === m) return 0;
+    return x < m ? (asagi ? m - x : 2000 + (m - x)) : (asagi ? 2000 + (x - m) : x - m);
+  };
+  return duraklar.slice().sort((a, b) => (anahtar(a) - anahtar(b)) || rotaKarsilastir(a.kalemler[0].d, b.kalemler[0].d));
+}
+/* Günün saatleri. Saati elle verilen durak o saatte başlar (önceki durak en geç o saatte biter); saat verilmeyenler
+   mesai başından itibaren ziyaret ve yol süreleriyle, sığdıkları ilk boşluğa dizilir. */
+function zamanla(duraklar, gunBolge) {
+  const c = S.cfg;
+  const sabit = duraklar.filter(s => s.sabit >= 0).sort((a, b) => (a.sabit - b.sabit) || rotaKarsilastir(a.kalemler[0].d, b.kalemler[0].d));
+  const serbest = dogalSira(duraklar.filter(s => s.sabit < 0), gunBolge);
+  const sira = [], ana = anaDurak(duraklar);
+  let T = c.mesaiBas, onceki = null, ogle = null, j = 0, bas = -1;
+  const dene = u => {                       // u şimdi konursa: gerekiyorsa önce öğle arası, sonra yol ve ziyaret
+    let o = null;
+    if (!ogle && c.ogleSure > 0 && onceki && T >= c.ogleBas) o = T <= c.ogleBas + 120 ? { bas: T, bit: T + c.ogleSure } : { yok: true };
+    const b0 = (o && !o.yok ? o.bit : T) + yolSure(onceki, u);
+    return { o, bas: b0, bit: b0 + durakSure(u, ana) };
+  };
+  while (serbest.length || j < sabit.length) {
+    const p = sabit[j];
+    let x = -1, d = null;
+    if (!p) { x = 0; d = dene(serbest[0]); }
+    else for (let i = 0; i < serbest.length; i++) {
+      const t = dene(serbest[i]);
+      if (t.bit + yolSure(serbest[i], p) <= p.sabit) { x = i; d = t; break; }
+    }
+    let son;
+    if (x >= 0) {
+      son = serbest.splice(x, 1)[0];
+      if (d.o) ogle = d.o;
+      son.bas = d.bas; son.bit = d.bit; T = d.bit;
+    } else {
+      son = p; j++;
+      const ayni = !!onceki && onceki.sabit === p.sabit;      // aynı saate yazılan duraklar art arda görülür
+      if (!ogle && c.ogleSure > 0 && onceki && p.sabit - T >= c.ogleSure && p.sabit > c.ogleBas) ogle = { bosluk: true };
+      if (onceki && !ayni && onceki.bit > p.sabit) onceki.bit = p.sabit;
+      p.bas = p.sabit;
+      p.bit = (ayni ? Math.max(T, p.sabit) : p.sabit) + durakSure(p, ana);
+      T = p.bit;
+    }
+    onceki = son; sira.push(son);
+    if (bas < 0 || son.bas < bas) bas = son.bas;
+  }
+  return { sira, bas: bas < 0 ? c.mesaiBas : bas, bit: T, ogle: ogle && !ogle.bosluk && !ogle.yok ? ogle : null };
+}
+/* Bir günün otomatik önerisi: ana hastanedeki vadesi gelenler + "ek hekim" kadar başka hekim; hastane yoksa günlük sınır.
+   Her eklenen durak mesai bitişine sığmalı. Öncelik: hafta sonuna kadar en çok tur gecikmiş olacak hekim. */
+function tabanDoldur(t, liste, gunBolge) {  // listedeki durakları sayı sınırına ve mesaiye sığdığı kadar güne ekler; eklenenleri döndürür
+  const eklenen = [];
+  for (const s of liste) {
+    if (t.kalan <= 0) break;
+    if (s.kalemler.length > t.kalan) continue;
+    if (t.sec.length && zamanla(t.sec.concat([s]), gunBolge).bit > S.cfg.mesaiBit) continue;
+    t.sec.push(s); t.kalan -= s.kalemler.length; eklenen.push(s);
+  }
+  return eklenen;
+}
+function oncelikliDurak(a, b) { return (b.oran - a.oran) || (b.kalemler.length - a.kalemler.length) || rotaKarsilastir(a.kalemler[0].d, b.kalemler[0].d); }
+function tabanSec(havuz, gunBolge) {
+  const c = S.cfg, duraklar = durakla(havuz);
+  for (const s of duraklar) { s.sabit = -1; s.ihtiyac = 0; for (const k of s.kalemler) s.ihtiyac += 1 + Math.max(0, k.oran); }
+  let ana = null;
+  for (const s of duraklar) if (s.kurum && s.kalemler.length > 1 && (!ana || s.ihtiyac > ana.ihtiyac)) ana = s;
+  const t = { sec: ana ? [ana] : [], kalan: ana ? c.ek : c.kapasite, artan: [] };
+  const diger = duraklar.filter(s => s !== ana).sort(oncelikliDurak);
+  const eklenen = new Set(tabanDoldur(t, diger, gunBolge));
+  t.artan = diger.filter(s => !eklenen.has(s));
+  return t;
+}
+function gunHat(g) {                       // günün föyünde gösterilecek hat: o gün en çok hekimi olan hat
+  let en = g.bolge, n = 0;
+  const say = new Map();
+  for (const k of g.kalem) if (k.d.bolge) say.set(k.d.bolge, (say.get(k.d.bolge) || 0) + 1);
+  n = say.get(g.bolge) || 0;
+  for (const [b, x] of say) if (x > n) { en = b; n = x; }
+  return en;
+}
+
+/* Bir haftanın planı.
+   Aday: o haftanın pazartesisinden önceki son ziyarete göre vadesi pazar gününe kadar gelen hekim. Bu sayede hafta içinde
+   işaretleme yapınca liste yerinde kalır. Otomatik öneri (taban) yalnızca adaylara, takvime ve ayarlara bakar; o haftanın
+   işaretleri ve elle yapılan ekleme/çıkarma/taşıma bunun üstüne uygulanır. */
+function haftaHesapla(mon, sanal) {
+  const sun = addDays(mon, 6), c = dongu(mon), hatlar = S.cfg.takvim['h' + (c + 1)], P = planAl(mon);
+  const gunler = [];
+  for (let i = 0; i < 7; i++) {
+    const tarih = addDays(mon, i);
+    gunler.push({ i, tarih, bolge: i < 5 ? (hatlar[i] || '') : '', tatil: !!P.t[tarih], elle: !!P.e[tarih], kalem: [], oneri: [] });
+  }
+  const tum = [], bekleyen = [], bolgeAday = new Map();
+  let plan = 0, gorulen = 0, disi = 0;
+  for (const d of S.docs.values()) {
+    let zi = '';
+    for (const t of d.v) if (t >= mon && t <= sun) { zi = t; break; }
+    let son = sonZiyaret(d, mon);
+    const sv = sanal ? sanal.get(d.id) : '';
+    if (sv && sv < mon && sv > son) son = sv;
+    const vd = vadeTarihi(d, son);
+    const aday = d.rotada && vd <= sun;
+    const o = P.p[d.id];
+    const eg = o && o.g && o.g !== '-' && o.g >= mon && o.g <= sun ? o.g : '';
+    if (!aday && !zi && !eg) continue;
+    const k = { d, son, vade: vd, aday, ziyaret: zi, ilk: !son, devir: aday && vd < mon, oran: diffDays(sun, vd) / sikGun(d),
+      elle: eg, cikti: !!(o && o.g === '-'), saat: o ? o.s : -1, taban: -1, havuz: -1, gun: -1, planda: false, neden: '' };
+    tum.push(k);
+    if (aday) { if (!bolgeAday.has(d.bolge)) bolgeAday.set(d.bolge, []); bolgeAday.get(d.bolge).push(k); }
+  }
+  // otomatik öneri: her hat kendi saha günlerine; aynı haftada birden çok günü varsa rota sırasıyla, durakları bölmeden paylaştırılır
+  for (const [bolge, liste] of bolgeAday) {
+    const takvimde = [], gi = [];
+    if (bolge) for (let i = 0; i < 5; i++) if (hatlar[i] === bolge) { takvimde.push(i); if (!gunler[i].tatil && !gunler[i].elle) gi.push(i); }
+    if (!gi.length) { for (const k of liste) k.neden = takvimde.length ? 'kapali' : 'gunyok'; continue; }
+    liste.sort((a, b) => rotaKarsilastir(a.d, b.d));
+    const n = liste.length, m = gi.length, havuz = gi.map(() => []);
+    let i = 0;
+    while (i < n) {
+      let j = i + 1;
+      const key = durakKey(liste[i].d);
+      while (j < n && durakKey(liste[j].d) === key) j++;
+      const x = Math.min(m - 1, Math.floor((i + (j - i) / 2) * m / n));
+      for (let y = i; y < j; y++) { liste[y].havuz = gi[x]; liste[y].neden = 'sira'; havuz[x].push(liste[y]); }
+      i = j;
+    }
+    const tb = havuz.map(hv => tabanSec(hv, bolge));
+    if (m > 1) {                              // hattın bir gününde yer kaldıysa öteki gününe sığmayanlar oraya alınır
+      let artan = [].concat(...tb.map(t => t.artan)).sort(oncelikliDurak);
+      tb.forEach((t, x) => {
+        const alinan = new Set(tabanDoldur(t, artan, bolge));
+        for (const s of alinan) for (const k of s.kalemler) k.havuz = gi[x];
+        artan = artan.filter(s => !alinan.has(s));
+      });
+    }
+    tb.forEach((t, x) => { for (const s of t.sec) for (const k of s.kalemler) k.taban = gi[x]; });
+  }
+  // yerleşim: işaretlenen ziyaret → elle verilen gün → plandan çıkarma → otomatik öneri
+  for (const k of tum) {
+    if (k.ziyaret) { k.gun = dow(k.ziyaret); k.planda = k.aday || !!k.elle; }
+    else if (k.elle) { k.gun = dow(k.elle); k.planda = true; }
+    else if (!k.cikti && k.taban >= 0) { k.gun = k.taban; k.planda = true; }
+    if (k.gun >= 0) gunler[k.gun].kalem.push(k); else bekleyen.push(k);
+    if (k.planda) { plan++; if (k.ziyaret) gorulen++; } else if (k.ziyaret) disi++;
+  }
+  for (const g of gunler) {
+    g.gorulen = 0; g.plan = 0;
+    for (const k of g.kalem) { if (k.ziyaret) g.gorulen++; if (k.planda) g.plan++; }
+    g.hat = gunHat(g);
+    const z = zamanla(durakla(g.kalem), g.hat);
+    g.sira = z.sira; g.bas = z.bas; g.bit = z.bit; g.ogle = z.ogle;
+    g.asim = g.kalem.length && g.bit > S.cfg.mesaiBit ? g.bit - S.cfg.mesaiBit : 0;
+    if (g.i > 4 || g.tatil) continue;
+    // bu güne eklenebilecekler: günün hatlarında vadesi gelip planda olmayanlar
+    const hatSet = new Set();
+    if (g.bolge) hatSet.add(g.bolge);
+    for (const k of g.kalem) if (k.d.bolge) hatSet.add(k.d.bolge);
+    g.oneri = bekleyen.filter(k => hatSet.has(k.d.bolge) && (k.d.bolge !== g.bolge || k.cikti || k.havuz < 0 || k.havuz === g.i))
+      .sort((a, b) => ((a.d.bolge === g.bolge ? 0 : 1) - (b.d.bolge === g.bolge ? 0 : 1)) || oncelikKarsilastir(a, b));
+  }
+  return { mon, sun, c, gunler, tum, bekleyen, plan, gorulen, disi, ongoru: false };
+}
+const haftaOnbellek = new Map();
+/* Gelecek haftalar öngörüdür: bugünden sonraki planlı ziyaretler yapılmış sayılır, plana girmeyenler ve kaçanlar devreder. */
+function haftaAl(mon) {
+  let H = haftaOnbellek.get(mon);
+  if (H) return H;
+  const bu = mondayOf(S.bugun);
+  if (mon <= bu) H = haftaHesapla(mon, null);
+  else {
+    const sanal = new Map();
+    for (let w = bu; w < mon; w = addDays(w, 7)) {
+      const hw = haftaHesapla(w, sanal);
+      for (const g of hw.gunler) for (const k of g.kalem) if (!k.ziyaret && k.planda && g.tarih >= S.bugun) sanal.set(k.d.id, g.tarih);
+    }
+    H = haftaHesapla(mon, sanal);
+    H.ongoru = true;
+  }
+  haftaOnbellek.set(mon, H);
+  return H;
+}
+function kalemBul(H, id) { for (const k of H.tum) if (k.d.id === id) return k; return null; }
+function kalemSaat(H, k) {                 // hekimin o günkü durağının başlangıç saati ('' = günü yok)
+  if (!k || k.gun < 0) return '';
+  for (const s of H.gunler[k.gun].sira) if (s.kalemler.indexOf(k) >= 0) return dkYaz(s.bas);
+  return '';
+}
+function bekleNeden(k) { return k.cikti ? 'Plandan çıkarıldı' : k.neden === 'sira' ? 'Gün doldu, sırada' : k.neden === 'kapali' ? 'Planda değil' : 'Bu hafta hat günü yok'; }
+function simdiki(d) {                      // hekimin bugünkü durumu
+  const son = sonZiyaret(d, '');
+  if (!d.rotada) return { kod: 'disi', son, vade: '', gec: 0 };
+  const vd = vadeTarihi(d, son), gec = diffDays(S.bugun, vd);
+  return { kod: !son ? 'ilk' : gec > 0 ? 'gec' : gec >= -7 ? 'yakin' : 'planli', son, vade: vd, gec };
+}
+function sonrakiHatGunu(bolge, sonra) {    // bir hattın takvimdeki sıradaki günü
+  if (!bolge) return '';
+  let mon = mondayOf(sonra);
+  for (let w = 0; w < 9; w++, mon = addDays(mon, 7)) {
+    const hatlar = S.cfg.takvim['h' + (dongu(mon) + 1)];
+    for (let i = 0; i < 5; i++) { const t = addDays(mon, i); if (hatlar[i] === bolge && t > sonra) return t; }
+  }
+  return '';
+}
+
+/* ───────── yazma ───────── */
+const kuyruk = new Map();
+function sirala(anahtar, is) {            // aynı belgeye tek seferde bir yazma
+  const once = kuyruk.get(anahtar) || Promise.resolve();
+  const p = once.then(is, is);
+  kuyruk.set(anahtar, p.catch(() => {}));
+  return p;
+}
+async function yazIslem(fn) {
+  S.bekleyen++; cizUst();
+  try {
+    try { await fn(); }
+    catch (e) {
+      if (e && e.code === 'unavailable') { await new Promise(r => setTimeout(r, 500 + Math.random() * 700)); await fn(); }
+      else throw e;
+    }
+    S.sonKayit = Date.now();
+  } catch (e) { yazHata(e); throw e; }
+  finally { S.bekleyen--; cizUst(); }
+}
+function yazHata(e) {
+  const kod = e && e.code;
+  if (kod === 'invalid_argument' && !S.yazBilinen) { S.yaz = false; S.yazRed = true; ciz(); bildir('Bu hesapla değişiklik yapılamıyor; sayfa salt okunur.'); }
+  else if (kod === 'quota_exceeded') bildir('Depolama sınırı doldu, kayıt yapılamadı.');
+  else if (kod === 'revoked' || kod === 'not_granted') { S.veri = 'hata'; ciz(); }
+  else bildir('Kaydedilemedi. Bağlantınızı kontrol edip yeniden deneyin.');
+}
+function hekimYaz(id, yama) { return sirala('h:' + id, () => yazIslem(() => S.db.doc('doctors/' + id).update(yama))); }
+function cfgDuz() {
+  const c = S.cfg;
+  return { basla: c.basla, takip: c.takip || mondayOf(S.bugun), kapasite: c.kapasite, ek: c.ek, sik: Object.assign({}, c.sik),
+    mesaiBas: dkYaz(c.mesaiBas), mesaiBit: dkYaz(c.mesaiBit), sureKurum: c.sureKurum, sureKurum2: c.sureKurum2, sureTek: c.sureTek,
+    yolSemt: c.yolSemt, yolHat: c.yolHat, yolUzak: c.yolUzak, ogleBas: dkYaz(c.ogleBas), ogleSure: c.ogleSure,
+    takvim: { h1: c.takvim.h1.slice(), h2: c.takvim.h2.slice(), h3: c.takvim.h3.slice(), h4: c.takvim.h4.slice() },
+    bolgeler: c.bolgeler.slice(), semtler: JSON.parse(JSON.stringify(c.semtler)) };
+}
+function cfgYaz(yama) {
+  return sirala('cfg', () => yazIslem(() => {
+    const ref = S.db.doc('config/main');
+    if (S.cfgVar) return ref.update(yama);
+    const tam = cfgDuz();
+    for (const k in yama) {
+      if (yama[k] && typeof yama[k] === 'object' && !Array.isArray(yama[k])) tam[k] = Object.assign({}, tam[k], yama[k]);
+      else tam[k] = yama[k];
+    }
+    return ref.set(tam);
+  })).catch(() => {});
+}
+const planVar = new Set();
+function planYaz(mon, yama) {              // plans/<pazartesi>: belge yoksa oluşturulur, varsa yalnızca değişen alanlar birleştirilir
+  return sirala('p:' + mon, () => yazIslem(() => {
+    const ref = S.db.doc('plans/' + mon);
+    if (planAl(mon).var || planVar.has(mon)) return ref.update(yama);
+    return ref.get().then(sn => (sn.exists ? ref.update(yama) : ref.set(yama))).then(() => { planVar.add(mon); });
+  }));
+}
+function hatSemtEkle(bolge, semt) {        // yeni hat ya da semt, ayarlardaki sıraya eklenir
+  if (!bolge) return;
+  const yama = {};
+  if (!S.cfg.bolgeler.includes(bolge)) yama.bolgeler = S.cfg.bolgeler.concat([bolge]);
+  const mevcut = S.cfg.semtler[bolge] || [];
+  if (semt && !mevcut.some(x => trKucuk(x) === trKucuk(semt))) yama.semtler = { [bolge]: mevcut.concat([semt]) };
+  if (Object.keys(yama).length) return cfgYaz(yama);
+}
+
+/* ───────── bildirim ───────── */
+let toastZaman = 0, toastEylem = null;
+function bildir(metin, eylem, fn) {
+  if (dlg.open) { if (D) { D.msg = metin; D.msgGeri = fn || null; D.msgEylem = eylem || ''; dlgCiz(); } return; }
+  $('#toast-m').textContent = metin;
+  const b = $('#toast-b');
+  toastEylem = fn || null;
+  b.hidden = !fn; b.textContent = eylem || '';
+  $('#toast').hidden = false;
+  clearTimeout(toastZaman);
+  toastZaman = setTimeout(() => { $('#toast').hidden = true; toastEylem = null; }, fn ? 7000 : 4000);
+}
+$('#toast-b').addEventListener('click', () => { const f = toastEylem; $('#toast').hidden = true; toastEylem = null; if (f) f(); });
+
+/* ───────── çizim: üst ───────── */
+let cizBekliyor = false, tazeZaman = 0;
+function ciz() { if (cizBekliyor) return; cizBekliyor = true; Promise.resolve().then(() => { cizBekliyor = false; cizSimdi(); }); }
+function degisti() { S.rev++; haftaOnbellek.clear(); bolgeOnbellek = null; ciz(); }
+function hazir() { return S.docsGeldi && S.cfgGeldi && S.planGeldi && (S.kesin || S.docs.size > 0); }
+
+function snapZaman() {
+  const t = SNAP && SNAP.at ? new Date(SNAP.at) : null;
+  if (!t || isNaN(t)) return '';
+  try { return new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(t); }
+  catch (e) { return t.toLocaleString(); }
+}
+function cizUst() {
+  for (const a of $$('.tab')) { const on = a.dataset.tab === S.tab; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  for (const t of TABLAR) $('#v-' + t).hidden = t !== S.tab;
+  $('#mode').hidden = !(S.veri === 'var' && !S.yaz && (S.yazBilinen || S.yazRed));
+  const kb = $('#kur'), kd = kurDugme();
+  kb.hidden = !kd; if (kd) kb.textContent = kd;
+  const taze = S.bekleyen > 0 || (S.sonKayit && Date.now() - S.sonKayit < 3000);
+  $('#sync').textContent = S.bekleyen > 0 ? 'Kaydediliyor…' : S.sonKayit ? 'Kaydedildi' : (S.kesin && !SNAP ? 'Canlı' : '');
+  if (SNAP) {
+    const sb = $('#snapbar'), z = S.veri === 'var' ? snapZaman() : '';
+    sb.hidden = !z;
+    if (z) yerlestir(sb, 'Salt okunur kopya · veriler ', h('b', null, z), ' itibarıyla', SNAP.yenileme ? ' · ' + SNAP.yenileme : '');
+  }
+  $('#sync').classList.toggle('taze', !!taze);
+  if (taze && S.bekleyen === 0) { clearTimeout(tazeZaman); tazeZaman = setTimeout(cizUst, 3100 - (Date.now() - S.sonKayit)); }
+  const n = $('#note');
+  let metin = '', crit = false;
+  if (S.veri === 'hata') { metin = 'Veri bağlantısı kesildi. Değişiklikler kaydedilmiyor; sayfayı yeniden açın.'; crit = true; }
+  else if (S.yavas && !S.kesin) metin = S.docsGeldi ? 'Bağlantı bekleniyor; görünen veriler güncel olmayabilir.' : 'Verilere henüz ulaşılamadı; bağlantı bekleniyor.';
+  n.hidden = !metin; n.textContent = metin; n.classList.toggle('crit', crit);
+}
+function cizSimdi() {
+  cizUst();
+  if (S.tab === 'plan') cizPlan();
+  else if (S.tab === 'hekimler') cizHekimler();
+  else if (S.tab === 'ozet') cizOzet();
+  else cizAyarlar();
+  if (D && dlg.open) {                       // açık pencere, veri değişince güncel kalsın
+    if (D.tur === 'hekim') {
+      const a = document.activeElement;
+      if (!(a && dlg.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) dlgCiz();
+    } else if (D.tur === 'sec') secListe();
+    else if (D.tur === 'gun' || D.tur === 'gunayar') dlgCiz();
+  }
+  rozetGuncelle();
+}
+function bosDurum(metin) {
+  if (S.veri !== 'yok') return h('p', { class: 'load' }, metin);
+  if (SNAP) {
+    const e = SNAP.err;
+    return h('div', { class: 'gate' },
+      h('h2', null, e === 'anahtar-yanlis' ? 'Bağlantı artık geçerli değil' : e === 'veri-yok' ? 'Veriler yüklenemedi' : 'Bağlantı eksik'),
+      h('p', null, e === 'anahtar-yanlis' ? 'Bu bağlantıdaki erişim anahtarı verileri açmıyor; sayfanın sahibi bağlantıyı yenilemiş olabilir. Güncel bağlantıyı ondan isteyin.'
+        : e === 'veri-yok' ? 'İnternet bağlantınızı kontrol edip sayfayı yeniden açın.'
+        : 'Bu sayfa yalnızca size gönderilen bağlantının tamamıyla açılır; bağlantının sonundaki “#k=…” bölümü erişim anahtarıdır. Bağlantıyı aldığınız mesajdan yeniden açın.'),
+      h('p', { class: 'hint' }, 'Hekim ziyaret takibinin salt okunur kopyası.'));
+  }
+  return h('div', { class: 'gate' },                      // bağlantıyla gelen ve oturumu açık olmayan ziyaretçi burayı görür
+    h('h2', null, 'Güncel durumu görmek için oturum açın'),
+    h('p', null, 'Bu sayfa hekim ziyaret planını ve görülen hekimleri canlı gösterir. Veriler yalnızca Claude hesabıyla oturum açmış ziyaretçilere açılır; ücretsiz hesap yeterlidir.'),
+    h('ol', null,
+      h('li', null, 'Sayfanın sağ üstündeki Sign in düğmesiyle ya da claude.ai adresinden oturum açın; hesabınız yoksa ücretsiz oluşturabilirsiniz.'),
+      h('li', null, 'Veriler kendiliğinden gelmezse size gönderilen bağlantıyı aynı tarayıcıda ya da Claude uygulamasında yeniden açın.')),
+    h('p', { class: 'hint' }, 'Bağlantıyla gelenler sayfayı yalnızca izler, değişiklik yapamaz. Oturumunuz açık olduğu halde bu yazıyı görüyorsanız internet bağlantınızı kontrol edip sayfayı yeniden açın.'));
+}
+function beklemeMetni(ne) {
+  return S.veri === 'yok' ? (SNAP ? 'Veriler açılamadı.' : 'Oturum açılınca görünür.') : S.veri === 'hata' ? 'Veri yok.' : ne + ' yükleniyor…';
+}
+
+/* ───────── çizim: haftalık plan ───────── */
+let sonGunOdak = '';
+function gunSec(H) {
+  const var_ = i => (i === 'bek' ? H.bekleyen.length > 0 : typeof i === 'number' && ((i >= 0 && i < 5) || (i < 7 && H.gunler[i].kalem.length > 0)));
+  if (!var_(S.gun)) S.gun = H.mon === mondayOf(S.bugun) ? Math.min(dow(S.bugun), 4) : 0;
+  return S.gun;
+}
+function saatAralik(a, b) { return dkYaz(a) + '–' + dkYaz(b); }
+function sureMetni(dk) { return dk < 60 ? dk + ' dk' : Math.floor(dk / 60) + ' sa' + (dk % 60 ? ' ' + (dk % 60) + ' dk' : ''); }
+function cizPlan() {
+  const bu = mondayOf(S.bugun);
+  if (!S.hafta) S.hafta = bu;
+  const fark = Math.round(diffDays(S.hafta, bu) / 7);
+  $('#wk-t').textContent = haftaBaslik(S.hafta);
+  $('#wk-now').hidden = fark === 0;
+  $('#wk-ekle').hidden = !(S.yaz && hazir() && fark === 0);
+  for (const b of $$('#wk-sira button')) { const on = b.dataset.sira === S.sira; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  $('#wk-sira').hidden = S.veri === 'yok';
+  if (!hazir()) {
+    $('#wk-s').textContent = beklemeMetni('Plan');
+    yerlestir($('#wk-sum')); yerlestir($('#wk-days'));
+    yerlestir($('#wk-sheet'), bosDurum(beklemeMetni('Hekim listesi')));
+    return;
+  }
+  const H = haftaAl(S.hafta);
+  const yil = S.hafta.slice(0, 4), yil2 = addDays(S.hafta, 4).slice(0, 4);
+  $('#wk-s').textContent = (yil === yil2 ? yil : yil + '/' + yil2.slice(2)) + ' · döngü haftası ' + (H.c + 1) + '/4 · ' +
+    (fark === 0 ? 'bu hafta' : fark === 1 ? 'gelecek hafta' : fark === -1 ? 'geçen hafta' : fark > 0 ? fark + ' hafta sonra' : (-fark) + ' hafta önce');
+
+  // hafta özeti
+  const acik = H.tum.filter(k => k.planda && !k.ziyaret);
+  const devir = acik.filter(k => k.devir && !k.ilk).length, ilkN = acik.filter(k => k.ilk).length;
+  const yuzde = H.plan ? Math.round(100 * H.gorulen / H.plan) : 0;
+  yerlestir($('#wk-sum'),
+    h('span', { class: 'big' }, H.ongoru ? String(H.plan) : H.gorulen + ' / ' + H.plan, ' ', h('small', null, H.ongoru ? 'hekim planda' : 'hekim görüldü')),
+    H.ongoru ? null : h('span', { class: 'prog', role: 'img', 'aria-label': 'Haftanın yüzde ' + yuzde + ' kadarı tamamlandı' }, h('i', { style: 'width:' + yuzde + '%' })),
+    h('span', { class: 'wk-chips' },
+      devir ? h('span', { class: 'chip crit' }, devir + (H.ongoru ? ' önceki haftalardan devreden' : ' gecikmiş bekliyor')) : null,
+      ilkN ? h('span', { class: 'chip info' }, ilkN + ' ilk ziyaret') : null,
+      H.disi ? h('span', { class: 'chip info' }, H.disi + ' plan dışı ziyaret') : null,
+      H.bekleyen.length ? h('button', { type: 'button', class: 'chip warn', 'data-fk': 'bek-cip', onclick: () => { S.gun = 'bek'; ciz(); } }, H.bekleyen.length + ' hekim planda değil') : null),
+    H.ongoru ? h('p', { class: 'wk-note' }, 'İlerideki haftanın planı: hekim ekleyip çıkarabilir, güne taşıyabilir, saat verebilirsiniz. Görüldü işareti o gün gelince açılır. Liste, önceki haftaların kalan ziyaretleri plana göre yapılmış sayılarak hesaplanır.') : null);
+
+  // gün şeridi
+  const sec = gunSec(H);
+  const dugmeler = [];
+  for (const g of H.gunler) {
+    if (g.i > 4 && !g.kalem.length) continue;
+    const top = g.kalem.length, yz = top ? Math.round(100 * g.gorulen / top) : 0, hat = g.tatil && !top ? '' : g.hat;
+    dugmeler.push(h('button', {
+      type: 'button', class: 'day' + (sec === g.i ? ' on' : '') + (g.tarih === S.bugun ? ' bugun' : '') + (g.tatil ? ' off' : ''), 'aria-pressed': sec === g.i ? 'true' : 'false', 'data-fk': 'gun-' + g.i,
+      style: hatStil(hat), onclick: () => { S.gun = g.i; ciz(); }
+    },
+      hat ? hatRozet(hat) : h('span', { class: 'code' }, '–'),
+      h('span', { class: 'dn' }, h('span', null, GUN_KISA[g.i]), ' ', h('b', null, String(+g.tarih.slice(8)))),
+      h('span', { class: 'dc' }, g.tatil && !top ? 'Tatil' : H.ongoru ? String(top) : g.gorulen + '/' + top),
+      h('span', { class: 'dd' }, g.tarih === S.bugun ? h('b', null, 'Bugün · ') : null, g.tatil ? 'Tatil / izin' : (hat || (g.i > 4 ? 'Hafta sonu' : 'Hat atanmadı'))),
+      h('span', { class: 'db' }, h('i', { style: 'width:' + yz + '%' }))));
+  }
+  if (H.bekleyen.length) dugmeler.push(h('button', {
+    type: 'button', class: 'day' + (sec === 'bek' ? ' on' : ''), 'aria-pressed': sec === 'bek' ? 'true' : 'false', 'data-fk': 'gun-bek', onclick: () => { S.gun = 'bek'; ciz(); }
+  },
+    h('span', { class: 'code' }, '+'),
+    h('span', { class: 'dn' }, h('span', { class: 'l' }, 'Planda değil'), h('span', { class: 's' }, h('span', null, 'Sıra'), ' ', h('b', null, String(H.bekleyen.length)))),
+    h('span', { class: 'dc' }, h('span', { class: 'l' }, String(H.bekleyen.length)), h('span', { class: 's' }, 'hekim')),
+    h('span', { class: 'dd' }, 'Vadesi geldi, bu hafta planda yok'),
+    h('span', { class: 'db' })));
+  yerlestir($('#wk-days'), dugmeler);
+  const odak = S.hafta + '|' + sec;           // seçili gün değişince şeritte görünür yere kaydır
+  if (odak !== sonGunOdak) {
+    sonGunOdak = odak;
+    const serit = $('#wk-days'), secili = serit.querySelector('.day.on');
+    if (secili && serit.scrollWidth > serit.clientWidth + 1) {
+      const a = secili.getBoundingClientRect(), b = serit.getBoundingClientRect();
+      serit.scrollLeft += (a.left - b.left) - (b.width - a.width) / 2;
+    }
+  }
+
+  // günün föyü
+  yerlestir($('#wk-sheet'), sec === 'bek' ? fisBek(H) : fisGun(H, H.gunler[sec]));
+}
+
+function durumSatir(k, ctx) {
+  const d = k.d;
+  if (k.ziyaret) {
+    const n = ziyaretNotu(d, k.ziyaret);
+    return h('span', { class: 'st ok' }, 'Görüldü' + (k.planda ? '' : ' · plan dışı') + (ctx.tarihGoster ? ' · ' + tarihGun(k.ziyaret) : ''), n ? h('span', { class: 'nt' }, ' · ' + n) : null);
+  }
+  const ekle = ctx.mod === 'ekle', on = ekle ? bekleNeden(k) + ' · ' : '';
+  const kacti = ctx.gecmis && !ctx.kilit && !ekle;
+  if (k.ilk) return h('span', { class: 'st info' }, on + 'İlk ziyaret' + (kacti ? ' · görülmedi' : ''));
+  if (!k.aday) return h('span', { class: 'st' }, (kacti ? 'Görülmedi · ' : '') + 'Vadesi ' + tarihKisa(k.vade) + ' · son ziyaret ' + tarihKisa(k.son));
+  if (k.devir) return h('span', { class: 'st crit' }, on + 'Gecikmiş · son ziyaret ' + tarihKisa(k.son));
+  return h('span', { class: 'st' }, on + (kacti ? 'Görülmedi · ' : '') + 'son ziyaret ' + tarihKisa(k.son));
+}
+function satir(k, ctx, kurumIci) {
+  const d = k.d, gor = !!k.ziyaret, ekle = ctx.mod === 'ekle';
+  const alt = [ctx.saatler ? ctx.saatler.get(k) : '', d.brans, kurumIci ? '' : d.unite, ctx.duz ? d.semt : ''].filter(Boolean).join(' · ');
+  let sol;
+  if (ekle) sol = ctx.duzen
+    ? h('button', { type: 'button', class: 'tick add', 'data-fk': 'ek-' + d.id, title: 'Plana ekle', 'aria-label': 'Plana ekle: ' + d.ad, onclick: () => ctx.ekle(k) }, ikon('arti'))
+    : h('span', { class: 'tick ro', role: 'img', 'aria-label': 'Planda değil' });
+  else sol = ctx.kilit || !S.yaz
+    ? h('span', { class: 'tick ro' + (gor ? ' on' : ''), role: 'img', 'aria-label': gor ? 'Görüldü' : 'Henüz görülmedi' }, gor ? ikon('check') : null)
+    : h('button', {
+      type: 'button', class: 'tick' + (gor ? ' on' : ''), 'aria-pressed': gor ? 'true' : 'false', 'data-fk': 'tk-' + d.id,
+      'aria-label': (gor ? 'Görüldü işaretini kaldır: ' : 'Görüldü olarak işaretle: ') + d.ad, onclick: () => isaretle(k, ctx)
+    }, gor ? ikon('check') : null);
+  return h('div', { class: 'row' + (gor ? ' done' : '') + (!gor && ctx.gecmis && !ctx.kilit && !ekle ? ' miss' : '') },
+    sol,
+    h('button', { type: 'button', class: 'who', 'data-fk': 'w-' + d.id, onclick: () => dlgAc({ tur: 'hekim', id: d.id }) },
+      h('span', { class: 'nm' }, d.ad), alt ? h('span', { class: 'sub' }, alt) : null, durumSatir(k, ctx)),
+    h('span', { class: 'rt' },
+      gor && S.yaz && !ctx.kilit ? h('button', { type: 'button', class: 'nb', title: 'Ziyaret notu', 'aria-label': 'Ziyaret notu: ' + d.ad, 'data-fk': 'nb-' + d.id, onclick: () => dlgAc({ tur: 'not', id: d.id, t: k.ziyaret }) }, ikon('not')) : null,
+      !gor && !ekle && ctx.duzen ? h('button', { type: 'button', class: 'nb', title: 'Bu haftanın planından çıkar', 'aria-label': 'Bu haftanın planından çıkar: ' + d.ad, 'data-fk': 'ck-' + d.id, onclick: () => plandanCikar(k, ctx.hafta) }, ikon('eksi')) : null,
+      grupRozet(d)));
+}
+function saatDugme(s, ctx) {               // durağın saati; düzenlenebiliyorsa dokununca saat penceresi açılır
+  if (!ctx.saat) return null;
+  const metin = dkYaz(s.bas), sabit = s.sabit >= 0, etiket = s.kalemler.length > 1 && s.kurum ? s.ad : s.kalemler[0].d.ad;
+  if (!ctx.duzen) return h('span', { class: 'tm ro' + (sabit ? ' fix' : ''), title: sabit ? 'Elle verilen saat' : 'Otomatik saat' }, metin);
+  return h('button', {
+    type: 'button', class: 'tm' + (sabit ? ' fix' : ''), 'data-fk': 'tm-' + s.kalemler[0].d.id, title: sabit ? 'Elle verilen saat; değiştirmek için dokunun' : 'Otomatik saat; değiştirmek için dokunun',
+    'aria-label': 'Saat ' + metin + ', değiştir: ' + etiket,
+    onclick: () => dlgAc({ tur: 'saat', hafta: ctx.hafta, tarih: ctx.gunTarih, ids: s.kalemler.map(k => k.d.id), ad: etiket, deger: metin, sabit })
+  }, metin);
+}
+/* Duraklar verilen sırayla; semt değişince yeni istasyon başlığı. */
+function rotaDugumleri(duraklar, anaHat, ctx, ogle) {
+  const out = [];
+  let ogleBekliyor = !!ogle, i = 0;
+  const ogleSatir = () => { ogleBekliyor = false; return h('div', { class: 'ogle' }, 'Öğle arası · ' + saatAralik(ogle.bas, ogle.bit)); };
+  while (i < duraklar.length) {
+    const b0 = duraklar[i].bolge, s0 = trKucuk(duraklar[i].semt);
+    let j = i, top = 0, gor = 0;
+    while (j < duraklar.length && duraklar[j].bolge === b0 && trKucuk(duraklar[j].semt) === s0) { for (const k of duraklar[j].kalemler) { top++; if (k.ziyaret) gor++; } j++; }
+    if (ogleBekliyor && duraklar[i].bas >= ogle.bit) out.push(ogleSatir());
+    out.push(h('div', { class: 'stn', style: b0 !== anaHat ? '--line:' + (hatRenk(b0) || 'var(--faint)') : null },
+      h('h3', null, duraklar[i].semt || 'Semt belirtilmemiş'),
+      b0 && b0 !== anaHat ? hatRozet(b0) : null,
+      h('span', { class: 'sn' }, ctx.kilit || ctx.mod === 'ekle' ? String(top) : gor + '/' + top)));
+    for (let x = i; x < j; x++) {
+      const s = duraklar[x];
+      if (ogleBekliyor && s.bas >= ogle.bit) out.push(ogleSatir());
+      out.push(h('div', { class: 'dur' }, saatDugme(s, ctx),
+        s.kalemler.length > 1
+          ? h('div', { class: 'stop' },
+            h('div', { class: 'stop-h' }, h('b', null, s.kurum ? s.ad : (s.semt || 'Durak')), h('span', null, s.kalemler.length + ' hekim' + (ctx.saat ? ' · ' + saatAralik(s.bas, s.bit) : ''))),
+            s.kalemler.map(k => satir(k, ctx, true)))
+          : satir(s.kalemler[0], ctx, false)));
+    }
+    i = j;
+  }
+  return out;
+}
+function oncelikDugumleri(kalemler, ctx, saatler) {
+  const c2 = Object.assign({}, ctx, { duz: true, saatler: saatler || null });
+  const bek = kalemler.filter(k => !k.ziyaret).sort(oncelikKarsilastir);
+  const gor = kalemler.filter(k => k.ziyaret).sort((a, b) => trCmp(a.d.ad, b.d.ad));
+  const out = bek.map(k => satir(k, c2, false));
+  if (gor.length) { out.push(h('div', { class: 'sep' }, 'Görülenler')); for (const k of gor) out.push(satir(k, c2, false)); }
+  return out;
+}
+function fisGun(H, g) {
+  const duzen = S.yaz && H.mon >= mondayOf(S.bugun) && g.tarih >= S.bugun;        // plan düzenleme: bugün ve sonrası
+  const ctx = { tarih: g.tarih <= S.bugun ? g.tarih : S.bugun, kilit: H.ongoru, gecmis: g.tarih < S.bugun, duz: false, tarihGoster: false,
+    mod: 'plan', duzen, saat: true, hafta: H.mon, gunTarih: g.tarih };
+  const top = g.kalem.length, hat = g.tatil && !top ? '' : g.hat;
+  const p = g.tarih.split('-');
+  const bas = h('div', { class: 'sh-h' },
+    h('h2', null, hat ? hatRozet(hat) : null, GUN_UZUN[g.i] + ' · ' + (+p[2]) + ' ' + AY_UZUN[+p[1] - 1],
+      g.tarih === S.bugun ? h('span', { class: 'chip ok' }, 'Bugün') : null, g.tatil ? h('span', { class: 'chip' }, 'Tatil') : null),
+    h('p', { class: 'hat' }, g.tatil && !top ? 'Tatil / izin günü' : hat ? hat + ' hattı' : (g.i > 4 ? 'Hafta sonu' : 'Bu güne hat atanmadı')),
+    h('p', { class: 'sl' },
+      top ? h('span', null, top + ' hekim · ' + g.sira.length + ' durak' + (H.ongoru ? '' : ' · ' + g.gorulen + ' görüldü')) : null,
+      top ? h('span', null, saatAralik(g.bas, g.bit)) : null,
+      g.asim > 0 ? h('span', { class: 'chip warn' }, 'Tahmini bitiş ' + dkYaz(g.bit) + ' · mesaiyi ' + sureMetni(g.asim) + ' aşıyor') : null,
+      g.elle ? h('span', { class: 'chip' }, 'Elle planlanan gün') : null));
+  let govde;
+  if (!top) govde = h('p', { class: 'sh-x' }, g.tatil ? (duzen ? 'Bu güne hekim planlanmaz. Saha gününe çevirmek için Gün seçenekleri’ni kullanın.' : 'Bu güne hekim planlanmadı.')
+    : g.elle ? 'Bu güne henüz hekim eklenmedi.'
+    : g.bolge ? 'Bu gün için vadesi gelen hekim yok.' : (g.i > 4 ? 'Kayıtlı ziyaret yok.' : S.yaz ? 'Bu güne hat atamak için Ayarlar bölümündeki rota takvimini kullanın.' : 'Bu güne hat atanmadı.'));
+  else if (S.sira === 'oncelik') {
+    const saatler = new Map();
+    for (const s of g.sira) for (const k of s.kalemler) saatler.set(k, dkYaz(s.bas));
+    govde = h('div', { class: 'route flat' }, oncelikDugumleri(g.kalem, ctx, saatler));
+  } else govde = h('div', { class: 'route' }, rotaDugumleri(g.sira, hat, ctx, g.ogle));
+  const dugme = [];
+  if (duzen) dugme.push(h('button', { type: 'button', class: 'btn pri', 'data-fk': 'pek-' + g.i, onclick: () => dlgAc({ tur: 'sec', mod: 'plan', tarih: g.tarih, q: '' }) }, ikon('arti'), 'Plana hekim ekle'));
+  if (S.yaz && !H.ongoru && g.tarih <= S.bugun) dugme.push(h('button', { type: 'button', class: 'btn', 'data-fk': 'ekle-' + g.i, onclick: () => dlgAc({ tur: 'sec', mod: 'ziyaret', tarih: g.tarih, q: '' }) }, ikon('check'), 'Görülen hekim ekle'));
+  if (duzen) dugme.push(h('button', { type: 'button', class: 'btn', 'data-fk': 'gay-' + g.i, onclick: () => dlgAc({ tur: 'gunayar', hafta: H.mon, tarih: g.tarih }) }, 'Gün seçenekleri'));
+  const alt = dugme.length ? h('div', { class: 'sh-f' }, dugme) : null;
+  let oneri = null;
+  if (duzen && g.oneri.length) {
+    const c2 = Object.assign({}, ctx, { mod: 'ekle', duz: true, saat: false, kilit: true, gecmis: false,
+      ekle: k => planGun(H.mon, k.d.id, g.tarih, k.d.ad + ' · ' + tarihGun(g.tarih) + ' planına eklendi') });
+    const satirlar = [], basildi = new Set();        // aynı kurumdan birden çok hekim bekliyorsa önce "tümünü ekle" satırı
+    for (const k of g.oneri) {
+      if (basildi.has(k)) continue;
+      const key = durakKey(k.d), kardes = kurum(k.d) ? g.oneri.filter(x => durakKey(x.d) === key) : [k];
+      if (kardes.length > 1) satirlar.push(h('div', { class: 'sug-g' }, h('b', null, k.d.unite + ' · ' + kardes.length + ' hekim'),
+        h('button', { type: 'button', class: 'lk', 'data-fk': 'sg-' + k.d.id, onclick: () => planGunler(H.mon, kardes.map(x => x.d.id), g.tarih, k.d.unite + ': ' + kardes.length + ' hekim ' + tarihGun(g.tarih) + ' planına eklendi') }, 'Tümünü ekle')));
+      for (const x of kardes) { basildi.add(x); satirlar.push(satir(x, c2, false)); }
+    }
+    oneri = h('details', { class: 'sug', open: S.oneriAcik || null, ontoggle: e => { S.oneriAcik = e.target.open; } },
+      h('summary', { 'data-fk': 'sug-' + g.i }, 'Bu günün hatlarında vadesi gelip planda olmayan ' + g.oneri.length + ' hekim'),
+      h('div', { class: 'route flat' }, satirlar));
+  }
+  return h('div', { style: hatStil(hat) }, bas, govde, alt, oneri);
+}
+function fisBek(H) {
+  const duzen = S.yaz && H.mon >= mondayOf(S.bugun);
+  const ctx = { tarih: '', kilit: true, gecmis: false, duz: false, tarihGoster: false, mod: 'ekle', duzen, saat: false, hafta: H.mon,
+    ekle: k => dlgAc({ tur: 'gun', id: k.d.id, hafta: H.mon }) };
+  const bl = bolgeListesi();
+  const sirala2 = (a, b) => (bl.indexOf(a.bolge) - bl.indexOf(b.bolge)) || rotaKarsilastir(a.kalemler[0].d, b.kalemler[0].d);
+  const say = { sira: 0, kapali: 0, gunyok: 0, cikti: 0 };
+  for (const k of H.bekleyen) say[k.cikti ? 'cikti' : (k.neden || 'gunyok')]++;
+  const gunsuz = Array.from(new Set(H.bekleyen.filter(k => !k.cikti && k.neden === 'gunyok').map(k => k.d.bolge)));
+  const bilgi = gunsuz.map(b => {
+    if (!b) return 'Hattı olmayan hekimler var';
+    const t = sonrakiHatGunu(b, H.sun);
+    return b + ': ' + (t ? 'sıradaki hat günü ' + tarihGun(t) : 'takvimde günü yok');
+  }).join(' · ');
+  return h('div', null,
+    h('div', { class: 'sh-h' },
+      h('h2', null, 'Vadesi gelip planda olmayanlar'),
+      h('p', { class: 'hat' }, duzen ? 'Artı düğmesiyle istediğiniz güne ekleyin. Görülmeyenler kendiliğinden sonraki haftaya devreder.' : 'Bu hafta görülmezlerse kendiliğinden sonraki haftaya devreder.'),
+      h('p', { class: 'sl' }, h('span', null, H.bekleyen.length + ' hekim'),
+        say.sira ? h('span', { class: 'chip' }, say.sira + ' gün doldu, sırada') : null,
+        say.kapali ? h('span', { class: 'chip' }, say.kapali + ' hekimin hat günü elle planlandı ya da tatil') : null,
+        say.gunyok ? h('span', { class: 'chip warn' }, say.gunyok + ' hekimin hat günü yok') : null,
+        say.cikti ? h('span', { class: 'chip' }, say.cikti + ' plandan çıkarıldı') : null,
+        bilgi ? h('span', null, bilgi) : null)),
+    S.sira === 'oncelik'
+      ? h('div', { class: 'route flat' }, oncelikDugumleri(H.bekleyen, ctx, null))
+      : h('div', { class: 'route' }, rotaDugumleri(durakla(H.bekleyen).sort(sirala2), null, ctx, null)));
+}
+function isaretle(k, ctx) {
+  const d = k.d;
+  if (k.ziyaret) {
+    const t = k.ziyaret, eski = d.z[t];
+    hekimYaz(d.id, { z: { [t]: null } })
+      .then(() => bildir(d.ad + ' · ' + tarihGun(t) + ' ziyareti kaldırıldı', 'Geri al', () => { hekimYaz(d.id, { z: { [t]: eski && typeof eski === 'object' ? Object.assign({}, eski) : { at: Date.now() } } }).catch(() => {}); }))
+      .catch(() => {});
+  } else {
+    const t = ctx.tarih;
+    hekimYaz(d.id, { z: { [t]: { at: Date.now() } } })
+      .then(() => bildir(d.ad + ' · ' + tarihGun(t) + ' görüldü', 'Geri al', () => { hekimYaz(d.id, { z: { [t]: null } }).catch(() => {}); }))
+      .catch(() => {});
+  }
+}
+/* Planı elle değiştirme: gün verme, taşıma, plandan çıkarma. Her değişiklik o haftanın plan belgesine hemen yazılır. */
+function planGunler(mon, idler, g, mesaj) {
+  const P = planAl(mon), yeni = {}, eski = {};
+  for (const id of idler) { yeni[id] = { g }; eski[id] = { g: P.p[id] && P.p[id].g ? P.p[id].g : null }; }
+  return planYaz(mon, { p: yeni })
+    .then(() => { if (mesaj) bildir(mesaj, 'Geri al', () => { planYaz(mon, { p: eski }).catch(() => {}); }); })
+    .catch(() => {});
+}
+function planGun(mon, id, g, mesaj) { return planGunler(mon, [id], g, mesaj); }
+function plandanCikar(k, mon) { planGun(mon, k.d.id, k.aday ? '-' : null, k.d.ad + ' bu haftanın planından çıkarıldı'); }
+
+/* ───────── çizim: hekimler ───────── */
+function durumCip(st) {
+  if (st.kod === 'disi') return h('span', { class: 'chip' }, 'Rota dışı');
+  if (st.kod === 'ilk') return h('span', { class: 'chip info' }, st.gec > 0 ? 'İlk ziyaret bekliyor' : 'İlk ziyaret · ' + tarihKisa(st.vade));
+  if (st.kod === 'gec') return h('span', { class: 'chip crit' }, 'Gecikti · ' + st.gec + ' gün');
+  if (st.kod === 'yakin') return h('span', { class: 'chip warn' }, st.gec === 0 ? 'Bugün' : 'Sırada · ' + tarihKisa(st.vade));
+  return h('span', { class: 'chip' }, 'Planlı · ' + tarihKisa(st.vade));
+}
+function cizHekimler() {
+  const sel = $('#f-bolge'), bl = bolgeListesi();
+  const imza = bl.join('|');
+  if (sel.dataset.imza !== imza) {
+    sel.dataset.imza = imza;
+    yerlestir(sel, h('option', { value: '' }, 'Tüm hatlar'), bl.map(b => h('option', { value: b }, b)));
+    if (!bl.includes(S.f.bolge)) S.f.bolge = '';
+  }
+  if ($('#f-q').value !== S.f.q && document.activeElement !== $('#f-q')) $('#f-q').value = S.f.q;
+  $('#f-grup').value = S.f.grup; sel.value = S.f.bolge; $('#f-durum').value = S.f.durum;
+  $('#yeni-hekim').hidden = !S.yaz;
+  if (!hazir()) { $('#hk-say').textContent = ''; yerlestir($('#hk-liste'), bosDurum(beklemeMetni('Hekim listesi'))); return; }
+  const q = sade(S.f.q);
+  const satirlar = [];
+  for (const d of S.docs.values()) {
+    const st = simdiki(d);
+    if (S.f.grup && d.grup !== S.f.grup) continue;
+    if (S.f.bolge && d.bolge !== S.f.bolge) continue;
+    if (S.f.durum && st.kod !== S.f.durum) continue;
+    if (q && sade(d.ad + ' ' + d.brans + ' ' + d.unite + ' ' + d.semt + ' ' + d.bolge).indexOf(q) < 0) continue;
+    satirlar.push({ d, st });
+  }
+  satirlar.sort((a, b) => ((a.d.rotada ? 0 : 1) - (b.d.rotada ? 0 : 1)) || (a.st.vade < b.st.vade ? -1 : a.st.vade > b.st.vade ? 1 : 0) || trCmp(a.d.ad, b.d.ad));
+  $('#hk-say').textContent = satirlar.length + ' hekim' + (satirlar.length !== S.docs.size ? ' (toplam ' + S.docs.size + ')' : '') + ' · en yakın vade üstte';
+  if (!satirlar.length) { yerlestir($('#hk-liste'), h('p', { class: 'empty', style: 'padding:16px' }, S.docs.size ? 'Bu süzgeçlere uyan hekim yok.' : 'Henüz hekim eklenmedi.')); return; }
+  yerlestir($('#hk-liste'), satirlar.map(({ d, st }) => h('button', {
+    type: 'button', class: 'hk-r', 'data-fk': 'hk-' + d.id, style: hatStil(d.bolge), onclick: () => dlgAc({ tur: 'hekim', id: d.id })
+  },
+    h('span', { class: 'hk-a' }, h('b', null, d.ad), h('span', null, [d.brans, d.unite].filter(Boolean).join(' · '))),
+    h('span', { class: 'hk-b' }, d.bolge ? hatRozet(d.bolge) : null, h('span', null, d.semt || '—')),
+    grupRozet(d),
+    h('span', { class: 'hk-t s' }, h('small', null, 'Son ziyaret'), st.son ? tarihKisa(st.son) : '—'),
+    h('span', { class: 'hk-t v' }, h('small', null, 'Sıradaki'), d.rotada ? tarihKisa(st.vade) : '—'),
+    durumCip(st))));
+}
+
+/* ───────── çizim: özet ───────── */
+function git(tab) {
+  S.tab = tab;
+  try { if (!SNAP && location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab); } catch (e) { /* önemsiz */ }
+  ciz();
+  window.scrollTo(0, 0);
+}
+function cizOzet() {
+  $('#v-ozet .oz-grid').hidden = S.veri === 'yok';
+  if (!hazir()) {
+    $('#oz-alt').textContent = beklemeMetni('Ziyaret durumu');
+    for (const id of ['oz-kpi', 'oz-hafta', 'oz-grup', 'oz-hat', 'oz-gec', 'oz-son']) yerlestir($('#' + id));
+    if (S.veri === 'yok') yerlestir($('#oz-kpi'), bosDurum(''));
+    return;
+  }
+  const bu = mondayOf(S.bugun), H = haftaAl(bu);
+  const hepsi = Array.from(S.docs.values()), rot = hepsi.filter(d => d.rotada);
+  const dur = new Map();
+  for (const d of hepsi) dur.set(d.id, simdiki(d));
+  const gec = rot.filter(d => dur.get(d.id).kod === 'gec').sort((a, b) => dur.get(b.id).gec - dur.get(a.id).gec);
+  const ilkBek = rot.filter(d => dur.get(d.id).kod === 'ilk').length;
+  const esik = addDays(S.bugun, -27);
+  let z28 = 0;
+  const ziyaretler = [];
+  for (const d of hepsi) for (const t of d.v) { if (t >= esik && t <= S.bugun) z28++; ziyaretler.push({ d, t, at: (d.z[t] && d.z[t].at) || 0 }); }
+  $('#oz-alt').textContent = tarihUzun(S.bugun) + ', ' + GUN_UZUN[dow(S.bugun)] + ' itibarıyla · ' + rot.length + ' hekim rotada · son 28 günde ' + z28 + ' ziyaret';
+  const vadesinde = rot.length - gec.length - ilkBek;
+  yerlestir($('#oz-kpi'),
+    h('div', { class: 'kpi' }, h('small', null, 'Bu hafta görülen'), h('b', null, H.gorulen + ' / ' + H.plan), h('span', null, (H.plan ? '%' + Math.round(100 * H.gorulen / H.plan) + ' tamamlandı' : 'Plan yok') + (H.disi ? ' · +' + H.disi + ' plan dışı' : '') + (H.bekleyen.length ? ' · ' + H.bekleyen.length + ' hekim planda değil' : ''))),
+    h('div', { class: 'kpi' }, h('small', null, 'Vadesinde'), h('b', null, rot.length ? '%' + Math.round(100 * vadesinde / rot.length) : '—'), h('span', null, vadesinde + ' / ' + rot.length + ' hekim')),
+    h('div', { class: 'kpi' }, h('small', null, 'Gecikmiş hekim'), h('b', { class: gec.length ? 'crit' : null }, String(gec.length)), h('span', null, gec.length ? 'en uzunu ' + dur.get(gec[0].id).gec + ' gün' : 'gecikme yok')),
+    h('div', { class: 'kpi' }, h('small', null, 'İlk ziyaret bekleyen'), h('b', null, String(ilkBek)), h('span', null, ilkBek ? 'henüz hiç görülmedi' : 'herkes en az bir kez görüldü')));
+
+  // haftalık çubuklar
+  const ilk = S.cfg.takip && S.cfg.takip <= bu ? S.cfg.takip : bu;
+  let w0 = addDays(bu, -49);
+  if (w0 < ilk) w0 = ilk;
+  const haftalar = [];
+  for (let w = w0; w <= bu; w = addDays(w, 7)) haftalar.push(haftaAl(w));
+  let mak = 1;
+  for (const w of haftalar) mak = Math.max(mak, w.plan + w.disi);
+  yerlestir($('#oz-hafta'), haftalar.map(w => h('button', {
+    type: 'button', class: 'bar' + (w.mon === bu ? ' cur' : ''), 'data-fk': 'bar-' + w.mon,
+    'aria-label': tarihKisa(w.mon) + ' haftası: ' + w.plan + ' planlanan hekimden ' + w.gorulen + ' görüldü' + (w.disi ? ', ' + w.disi + ' plan dışı' : ''),
+    onclick: () => { S.hafta = w.mon; S.gun = null; git('plan'); }
+  },
+    h('span', { class: 'bar-v' }, h('b', null, String(w.gorulen + w.disi)), ' / ' + w.plan),
+    h('span', { class: 'bar-c' },
+      h('i', { class: 's-k', style: 'height:' + (100 * (w.plan - w.gorulen) / mak) + '%' }),
+      h('i', { class: 's-d', style: 'height:' + (100 * w.disi / mak) + '%' }),
+      h('i', { class: 's-g', style: 'height:' + (100 * w.gorulen / mak) + '%' })),
+    h('span', { class: 'bar-l' }, tarihKisa(w.mon) + (w.mon === bu ? ' · bu hafta' : '')))),
+    haftalar.length < 3 ? h('p', { class: 'hint', style: 'flex:1 1 220px;align-self:center;margin:0 0 0 8px' }, 'Kayıtlar ' + tarihKisa(ilk) + ' haftasıyla başlıyor. Her hafta bir sütun eklenir; sütuna dokununca o haftanın planı açılır.') : null);
+
+  // gruplar
+  yerlestir($('#oz-grup'), GRUPLAR.map(g => {
+    const l = rot.filter(d => d.grup === g);
+    if (!l.length) return null;
+    const gc = l.filter(d => dur.get(d.id).kod === 'gec').length;
+    const ilkB = l.filter(d => dur.get(d.id).kod === 'ilk').length;
+    const iyi = l.length - gc - ilkB;
+    const hp = H.tum.filter(k => k.planda && k.d.grup === g), hg = hp.filter(k => k.ziyaret).length;
+    return h('div', { class: 'tr' },
+      h('span', { class: 'grp ' + g }, g),
+      h('span', { class: 't1' }, l.length + ' hekim · ' + S.cfg.sik[g] + ' günde 1', h('small', null, iyi + ' vadesinde' + (ilkB ? ' · ' + ilkB + ' ilk ziyaret bekliyor' : '') + (gc ? ' · ' + gc + ' gecikmiş' : ''))),
+      h('span', { class: 't2' }, hg + '/' + hp.length, h('small', null, 'bu hafta')),
+      h('span', { class: 'stk', role: 'img', 'aria-label': g + ': ' + iyi + ' vadesinde, ' + ilkB + ' ilk ziyaret bekliyor, ' + gc + ' gecikmiş' },
+        h('i', { class: 's-g', style: 'width:' + (100 * iyi / l.length) + '%' }),
+        h('i', { class: 's-d', style: 'width:' + (100 * ilkB / l.length) + '%' }),
+        h('i', { style: 'background:var(--crit);width:' + (100 * gc / l.length) + '%' })));
+  }));
+
+  // hatlar
+  const hatSatir = bolgeListesi().map(b => {
+    const l = rot.filter(d => d.bolge === b);
+    if (!l.length) return null;
+    const gc = l.filter(d => dur.get(d.id).kod === 'gec').length;
+    const hp = H.tum.filter(k => k.planda && k.d.bolge === b), hg = hp.filter(k => k.ziyaret).length;
+    return h('div', { class: 'tr' },
+      hatRozet(b),
+      h('span', { class: 't1' }, b, h('small', null, l.length + ' hekim' + (gc ? ' · ' + gc + ' gecikmiş' : ' · gecikme yok'))),
+      h('span', { class: 't2' }, hg + '/' + hp.length, h('small', null, 'bu hafta')));
+  });
+  yerlestir($('#oz-hat'), hatSatir.some(Boolean) ? hatSatir : h('p', { class: 'empty' }, 'Hat tanımlı değil.'));
+
+  // gecikenler
+  yerlestir($('#oz-gec'), gec.length
+    ? [gec.slice(0, 10).map(d => {
+      const st = dur.get(d.id);
+      return h('button', { type: 'button', class: 'ls', 'data-fk': 'gc-' + d.id, onclick: () => dlgAc({ tur: 'hekim', id: d.id }) },
+        h('b', null, grupRozet(d), d.ad),
+        h('span', { class: 'r crit' }, st.gec + ' gün'),
+        h('small', null, (d.semt || d.bolge || '—') + ' · son ziyaret ' + tarihKisa(st.son)));
+    }),
+    gec.length > 10 ? h('button', { type: 'button', class: 'lk', onclick: () => { S.f = { q: '', grup: '', bolge: '', durum: 'gec' }; git('hekimler'); } }, 'Tüm gecikenleri gör (' + gec.length + ')') : null]
+    : h('p', { class: 'empty' }, 'Gecikmiş hekim yok.'));
+
+  // son ziyaretler
+  ziyaretler.sort((a, b) => (a.t < b.t ? 1 : a.t > b.t ? -1 : 0) || (b.at - a.at) || trCmp(a.d.ad, b.d.ad));
+  yerlestir($('#oz-son'), ziyaretler.length
+    ? ziyaretler.slice(0, 12).map(z => {
+      const n = ziyaretNotu(z.d, z.t);
+      return h('button', { type: 'button', class: 'ls', 'data-fk': 'sz-' + z.d.id + z.t, onclick: () => dlgAc({ tur: 'hekim', id: z.d.id }) },
+        h('b', null, grupRozet(z.d), z.d.ad),
+        h('span', { class: 'r' }, tarihGun(z.t)),
+        h('small', null, [z.d.semt || z.d.bolge, n].filter(Boolean).join(' · ') || '—'));
+    })
+    : h('p', { class: 'empty' }, 'Henüz ziyaret kaydı yok.'));
+}
+
+/* ───────── çizim: ayarlar ───────── */
+let ayarImza = '';
+function cizAyarlar() {
+  const kok = $('#ay-ic');
+  $('#ay-alt').textContent = !hazir() ? beklemeMetni('Ayarlar')
+    : S.yaz ? 'Buradaki her değişiklik hemen kaydedilir; haftalık plan, özet ve hekim listesi kendiliğinden yeniden hesaplanır.'
+    : 'Planın hangi kurallarla hesaplandığını buradan görebilirsiniz; ayarları yalnızca sayfanın sahibi' + (SNAP ? ' değiştirir.' : ' ve düzenleyiciler değiştirir.');
+  if (!hazir()) { yerlestir(kok, bosDurum(beklemeMetni('Ayarlar'))); ayarImza = ''; return; }
+  const imza = S.rev + '|' + S.yaz + '|' + !!S.dl + '|' + S.kur + '|' + S.masaIci + '|' + !!S.masa + '|' + S.kurMesaj + '|' + S.platform;
+  const a = document.activeElement;
+  if (imza === ayarImza) return;
+  if (ayarImza && a && kok.contains(a) && /^(INPUT|SELECT)$/.test(a.tagName)) { yukCiz(); return; }
+  ayarImza = imza;
+  const c = S.cfg, kilit = !S.yaz, bl = bolgeListesi();
+  const say = {};
+  for (const g of GRUPLAR) say[g] = 0;
+  for (const d of S.docs.values()) if (d.rotada) say[d.grup]++;
+  const sayiAlani = (id, deger, alt, ust, kaydet) => h('input', {
+    type: 'number', id, min: alt, max: ust, step: 1, inputmode: 'numeric', value: deger, disabled: kilit,
+    onchange: e => { const n = Math.round(Number(e.target.value)); if (n >= alt && n <= ust) kaydet(n); else e.target.value = deger; }
+  });
+  const sikKart = h('div', { class: 'card' }, h('h2', null, 'Ziyaret sıklığı'),
+    GRUPLAR.map(g => h('div', { class: 'fld' },
+      h('span', { class: 'grp ' + g }, g),
+      h('label', { for: 'ay-sik-' + g }, GRUP_ACIKLAMA[g], h('small', null, say[g] + ' hekim · kaç günde bir görülecek')),
+      sayiAlani('ay-sik-' + g, c.sik[g], 1, 365, n => cfgYaz({ sik: { [g]: n } })))),
+    h('p', { class: 'hint' }, 'Bir hekime özel sıklık vermek için hekim kartındaki “Bilgileri düzenle”yi kullanın.'));
+  const alan2 = (id, etiket, alt, girdi) => h('div', { class: 'fld two' }, h('label', { for: id }, etiket, alt ? h('small', null, alt) : null), girdi);
+  const saatAlani = (id, dk, anahtar) => h('input', {
+    type: 'time', id, step: 300, value: dkYaz(dk), disabled: kilit,
+    onchange: e => {
+      const v = dkOku(e.target.value, -1);
+      const uygun = v >= 0 && (anahtar === 'mesaiBas' ? v + 60 <= S.cfg.mesaiBit : anahtar === 'mesaiBit' ? v >= S.cfg.mesaiBas + 60 : true);
+      if (uygun) cfgYaz({ [anahtar]: dkYaz(v) });
+      else { e.target.value = dkYaz(dk); bildir('Mesai bitişi, başlangıçtan en az 1 saat sonra olmalı.'); }
+    }
+  });
+  const kapKart = h('div', { class: 'card' }, h('h2', null, 'Günlük plan'),
+    alan2('ay-ek', 'Hastane günü ek hekim', 'Günün ana hastanesindeki vadesi gelen hekimlerin üstüne plana konan hekim sayısı', sayiAlani('ay-ek', c.ek, 0, 30, n => cfgYaz({ ek: n }))),
+    alan2('ay-kap', 'Hastanesiz gün en çok hekim', 'O gün toplu görülecek hastane yoksa plana konan hekim sayısı', sayiAlani('ay-kap', c.kapasite, 1, 60, n => cfgYaz({ kapasite: n }))),
+    alan2('ay-basla', 'Döngü başlangıcı', '1. haftanın pazartesi günü',
+      h('input', { type: 'date', id: 'ay-basla', value: c.basla, disabled: kilit, onchange: e => { if (isISO(e.target.value)) cfgYaz({ basla: mondayOf(e.target.value) }); else e.target.value = c.basla; } })),
+    h('p', { class: 'hint', id: 'ay-etki', role: 'status' }));
+  const sureKart = h('div', { class: 'card wide' }, h('h2', null, 'Çalışma saatleri ve süreler'),
+    h('div', { class: 'fl2' },
+      alan2('ay-mb', 'Mesai başlangıcı', 'Günün ilk durağı bu saatte başlar', saatAlani('ay-mb', c.mesaiBas, 'mesaiBas')),
+      alan2('ay-me', 'Mesai bitişi', 'Otomatik plan bu saate kadar sığan hekimleri koyar', saatAlani('ay-me', c.mesaiBit, 'mesaiBit')),
+      alan2('ay-sk', 'Ana hastanede hekim başına (dk)', 'Günün en çok hekimli kurumu', sayiAlani('ay-sk', c.sureKurum, 5, 120, n => cfgYaz({ sureKurum: n }))),
+      alan2('ay-s2', 'Diğer kurumlarda hekim başına (dk)', 'Aynı gün uğranan öteki hastane ve klinikler', sayiAlani('ay-s2', c.sureKurum2, 5, 120, n => cfgYaz({ sureKurum2: n }))),
+      alan2('ay-st', 'Muayenehane ziyareti (dk)', 'Tek hekimlik durak', sayiAlani('ay-st', c.sureTek, 5, 180, n => cfgYaz({ sureTek: n }))),
+      alan2('ay-y1', 'Yol: aynı semtte (dk)', null, sayiAlani('ay-y1', c.yolSemt, 0, 120, n => cfgYaz({ yolSemt: n }))),
+      alan2('ay-y2', 'Yol: başka semte (dk)', null, sayiAlani('ay-y2', c.yolHat, 0, 180, n => cfgYaz({ yolHat: n }))),
+      alan2('ay-y3', 'Yol: başka hatta (dk)', null, sayiAlani('ay-y3', c.yolUzak, 0, 240, n => cfgYaz({ yolUzak: n }))),
+      alan2('ay-ob', 'Öğle arası en erken', 'Bu saatten sonraki ilk boşlukta verilir', saatAlani('ay-ob', c.ogleBas, 'ogleBas')),
+      alan2('ay-os', 'Öğle arası süresi (dk)', '0 yazılırsa ara verilmez', sayiAlani('ay-os', c.ogleSure, 0, 180, n => cfgYaz({ ogleSure: n })))),
+    h('p', { class: 'hint' }, 'Durak saatleri bu sürelerle hesaplanır. Plan ekranında bir durağın saatine dokunup elle saat verirseniz o durak yerinde kalır, diğerleri çevresine dizilir.'));
+  const takvim = h('div', { class: 'card wide' }, h('h2', null, 'Rota takvimi · 4 haftalık döngü'),
+    h('div', { class: 'tkv-w' }, h('table', { class: 'tkv' },
+      h('thead', null, h('tr', null, h('th', null, 'Hafta'), GUN_UZUN.slice(0, 5).map(g => h('th', null, g)))),
+      h('tbody', null, [1, 2, 3, 4].map(w => h('tr', null,
+        h('td', null, w + '. hafta' + (dongu(mondayOf(S.bugun)) + 1 === w ? ' · şimdi' : '')),
+        [0, 1, 2, 3, 4].map(i => h('td', null, h('select', {
+          id: 'ay-t-' + w + '-' + i, 'aria-label': w + '. hafta ' + GUN_UZUN[i], disabled: kilit, value: c.takvim['h' + w][i], style: hatStil(c.takvim['h' + w][i]),
+          onchange: e => { const dizi = S.cfg.takvim['h' + w].slice(); dizi[i] = e.target.value; cfgYaz({ takvim: { ['h' + w]: dizi } }); }
+        }, h('option', { value: '' }, 'Saha günü değil'), bl.map(b => h('option', { value: b }, b)))))))))),
+    h('p', { class: 'hint' }, 'Her gün tek bir hatta gidilir. Bir hat aynı hafta iki güne konursa hekimler semt sırasına göre iki güne bölünür; birbirine yakın semtler aynı günde kalır.'));
+  const yuk = h('div', { class: 'card wide' }, h('h2', null, 'Yük kontrolü'), h('div', { id: 'ay-yuk' }));
+  const diger = h('div', { class: 'card wide' }, h('h2', null, 'Paylaşım ve yedek'),
+    S.yaz
+      ? h('div', null,
+        h('p', { style: 'margin:0 0 6px' }, 'Yöneticileriniz bu sayfayı kendi telefon ya da bilgisayarlarından canlı izleyebilir; hiçbir şeyi değiştiremezler.'),
+        h('ol', { style: 'margin:0 0 8px;padding-left:22px' },
+          h('li', null, 'Sayfayı Claude’da açın ve üstteki Share (Paylaş) düğmesinden bağlantıyı kopyalayıp gönderin; dilerseniz aynı yerden e-posta adresleriyle Viewer (izleyici) olarak davet edin.'),
+          h('li', null, 'Bağlantıyı açan kişi Claude hesabıyla oturum açmış olmalıdır; ücretsiz hesap yeterlidir.'),
+          h('li', null, 'Açtıklarında “Salt okunur” etiketiyle aynı planı, görülen hekimleri ve özeti görürler; siz işaretledikçe ekranları kendiliğinden güncellenir.')),
+        h('p', { class: 'hint', style: 'margin:0' }, 'İşaretleme ve düzenlemeyi yalnızca siz ve Editor (düzenleyici) yaptığınız kişiler yapabilir; veritabanı başkalarının yazmasını reddeder.'))
+      : h('p', { style: 'margin:0' }, 'Bu sayfayı yalnızca izliyorsunuz. Plan, görülen hekimler ve özet canlı güncellenir; işaretleme ve düzenleme sayfanın sahibine açıktır.'),
+    S.dl ? h('div', { class: 'dl-act' }, h('button', { type: 'button', class: 'btn', id: 'ay-excel', onclick: excelIndir }, 'Excel olarak indir')) : null,
+    S.dl ? h('p', { class: 'hint' }, 'Hekim listesi, tüm ziyaret kayıtları, bu haftanın ve gelecek haftanın saatli planı tek dosyada iner.') : null);
+  const kd = kurDugme();
+  const mac = S.platform ? S.platform === 'darwin' : /Mac/i.test(navigator.platform || navigator.userAgent || '');
+  const win = S.platform ? S.platform === 'win32' : /Win/i.test(navigator.platform || navigator.userAgent || '');
+  const KISAYOL_MAC = 'Masaüstü kısayolu için uygulamayı taşımayın, taşınınca bozulur. Finder’da ana klasörünüzdeki Uygulamalar › Claude Apps klasörünü açın ve uygulamayı Option (⌥) ile Command (⌘) tuşlarını basılı tutarak masaüstüne sürükleyin; böylece kısayolu oluşur. Dock’ta kalması için Dock’taki simgesine sağ tıklayıp Seçenekler › Dock’ta Tut’u seçin.';
+  const KISAYOL_WIN = 'Windows’ta kısayol, kurulumla birlikte masaüstüne ve Başlat menüsündeki Claude Apps klasörüne kendiliğinden gelir.';
+  const kisayol = mac ? KISAYOL_MAC : win ? KISAYOL_WIN : 'Mac’te uygulama ana klasördeki Uygulamalar › Claude Apps içine kurulur; masaüstü için taşımayın, Option (⌥) ve Command (⌘) basılıyken sürükleyip kısayol oluşturun. ' + KISAYOL_WIN;
+  let uygIc;
+  if (S.masaIci) uygIc = [
+    h('p', { style: 'margin:0' }, 'Şu an kurulu uygulamanın kendi penceresindesiniz. Uygulama simgesindeki sayı, bugün görülmeyi bekleyen hekimleri gösterir.'),
+    h('p', { class: 'hint' }, kisayol)];
+  else if (S.kur === 'available') uygIc = [
+    h('p', { style: 'margin:0' }, 'Bu sayfayı, kendi penceresi ve simgesi olan ayrı bir uygulama olarak bu bilgisayara kurabilirsiniz. Claude kurmadan önce onayınızı ister.'),
+    h('div', { class: 'dl-act' }, h('button', { type: 'button', class: 'btn pri', 'data-fk': 'ay-kur', onclick: kurTikla }, 'Uygulama olarak kur')),
+    h('p', { class: 'hint' }, kisayol)];
+  else if (S.kur === 'installed') uygIc = [
+    h('p', { style: 'margin:0' }, 'Uygulama bu bilgisayarda kurulu görünüyor.'),
+    kd ? h('div', { class: 'dl-act' }, h('button', { type: 'button', class: 'btn pri', 'data-fk': 'ay-kur', onclick: kurTikla }, kd)) : null,
+    S.kurMesaj ? h('p', { class: 'dl-msg crit', role: 'status' }, S.kurMesaj) : null,
+    h('p', { class: 'hint' }, 'Açılmıyorsa ya da dosyasını taşıdıysanız, sildiyseniz: Claude masaüstü uygulamasında File › Apps listesinden uygulamayı seçip Uninstall ile kaldırın, sonra bu sayfayı yeniden açıp bu karttan tekrar kurun.'),
+    h('p', { class: 'hint' }, kisayol)];
+  else uygIc = [
+    h('p', { style: 'margin:0' }, 'Bu pencere bir tarayıcı ya da telefon; buradan doğrudan kurulamıyor. Kurulum yalnızca Claude masaüstü uygulamasının içinden yapılabiliyor. Mac ya da Windows bilgisayara kurmak için:'),
+    h('ol', { class: 'adim' },
+      h('li', null, 'Claude masaüstü uygulamasını indirip bu hesapla giriş yapın.'),
+      h('li', null, 'Bu sayfayı tarayıcıda değil, o uygulamanın ana penceresinde açın.'),
+      h('li', null, 'Bu kartta çıkan “Uygulama olarak kur” düğmesine basın. Sayfanın başlık menüsündeki “Install as app” seçeneği de aynı işi görür.')),
+    h('div', { class: 'dl-act' },
+      h('a', { class: 'btn pri', href: 'https://claude.ai/download', 'data-fk': 'ay-indir' }, 'Claude masaüstü uygulamasını indir'),
+      S.masa && S.masa.install && typeof S.masa.install.request === 'function' ? h('button', { type: 'button', class: 'btn', 'data-fk': 'ay-kur', onclick: kurTikla }, 'Buradan kurmayı dene') : null),
+    S.kurMesaj ? h('p', { class: 'dl-msg crit', role: 'status' }, S.kurMesaj) : null,
+    h('p', { class: 'hint' }, 'Uygulamanın içinde de düğme çıkmıyorsa Claude masaüstü uygulamasını güncelleyin. Telefona ayrı kurulum yok; sayfa telefondaki Claude uygulamasında açılır.')];
+  const uygulama = h('div', { class: 'card wide' }, h('h2', null, 'Uygulama olarak kullanma'), uygIc);
+  yerlestir(kok, sikKart, kapKart, sureKart, takvim, yuk, SNAP ? null : [uygulama, diger]);
+  yukCiz();
+}
+function yukCiz() {                         // ayarların plana etkisi ve sıklıkların takvime sığıp sığmadığı
+  const etki = $('#ay-etki');
+  if (etki) {
+    const bu = mondayOf(S.bugun), a = haftaAl(bu), b = haftaAl(addDays(bu, 7));
+    etki.textContent = 'Bu ayarlarla bu hafta ' + a.plan + ' hekim planda, ' + a.bekleyen.length + ' hekim planda değil; gelecek hafta ' + b.plan + ' hekim planda, ' + b.bekleyen.length + ' hekim planda değil.';
+  }
+  const kok = $('#ay-yuk');
+  if (!kok) return;
+  const c = S.cfg, bl = bolgeListesi();
+  const satirlar = [];
+  let topHekim = 0, topIhtiyac = 0, topGun = 0;
+  for (const b of bl) {
+    let n = 0, iht = 0, gun = 0, ana = 0;
+    const kurumSay = new Map();
+    for (const d of S.docs.values()) if (d.rotada && d.bolge === b) {
+      n++; iht += 28 / sikGun(d);
+      if (kurum(d)) { const key = durakKey(d), x = (kurumSay.get(key) || 0) + 1; kurumSay.set(key, x); if (x > ana) ana = x; }
+    }
+    for (const w in c.takvim) for (const x of c.takvim[w]) if (x === b) gun++;
+    if (!n && !gun) continue;
+    topHekim += n; topIhtiyac += iht; topGun += gun;
+    const ort = gun ? iht / gun : Infinity, sinir = ana > 1 ? ana + c.ek : c.kapasite;
+    satirlar.push(h('tr', null,
+      h('td', null, hatRozet(b), ' ', b), h('td', null, String(n)), h('td', null, String(Math.round(iht))), h('td', null, String(gun)),
+      h('td', { class: ort > sinir ? 'crit' : null }, gun ? ort.toFixed(1).replace('.', ',') : 'gün yok'),
+      h('td', null, ana > 1 ? ana + ' + ' + c.ek : String(c.kapasite))));
+  }
+  yerlestir(kok,
+    h('div', { class: 'tkv-w' }, h('table', { class: 'yk' },
+      h('thead', null, h('tr', null, h('th', null, 'Hat'), h('th', null, 'Hekim'), h('th', null, '4 haftada gereken ziyaret'), h('th', null, 'Takvimdeki gün'), h('th', null, 'Gün başına gereken'), h('th', null, 'Bir güne sığan'))),
+      h('tbody', null, satirlar,
+        h('tr', null, h('td', null, h('b', null, 'Toplam')), h('td', null, String(topHekim)), h('td', null, String(Math.round(topIhtiyac))), h('td', null, String(topGun)), h('td', null, topGun ? (topIhtiyac / topGun).toFixed(1).replace('.', ',') : '—'), h('td', null, ''))))),
+    h('p', { class: 'hint' }, '“Bir güne sığan”, hattın en kalabalık hastanesi + hastane günü ek hekim sayısıdır (hastane yoksa günlük sınır). Gün başına gereken ziyaret bunu aşıyorsa kırmızı görünür: o hatta ya daha fazla gün gerekir ya da bazı hekimlerin sıklığı seyreltilmelidir. Plana sığmayan hekimler “planda değil” listesinde bekler ve sonraki haftaya devreder.'));
+}
+
+/* ───────── masaüstü uygulaması ───────── */
+const PENCERE = { width: 1180, height: 820, minWidth: 380, minHeight: 560 };
+function simgeCiz() {                       // uygulama simgesi: hat, üç durak, ikisi görüldü
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const x = c.getContext('2d'), p = 14, w = 228, r = 52;
+  x.fillStyle = '#14181a';
+  x.beginPath(); x.moveTo(p + r, p); x.arcTo(p + w, p, p + w, p + w, r); x.arcTo(p + w, p + w, p, p + w, r); x.arcTo(p, p + w, p, p, r); x.arcTo(p, p, p + w, p, r); x.closePath(); x.fill();
+  x.lineCap = 'round'; x.lineJoin = 'round';
+  x.strokeStyle = '#f078bb'; x.lineWidth = 14;
+  x.beginPath(); x.moveTo(86, 64); x.lineTo(86, 192); x.stroke();
+  for (const [y, dolu] of [[66, true], [128, true], [190, false]]) {
+    x.beginPath(); x.arc(86, y, 21, 0, Math.PI * 2);
+    x.fillStyle = dolu ? '#6fd49a' : '#14181a'; x.fill();
+    x.lineWidth = 9; x.strokeStyle = dolu ? '#6fd49a' : '#f078bb'; x.stroke();
+    if (dolu) { x.strokeStyle = '#14181a'; x.lineWidth = 7; x.beginPath(); x.moveTo(76, y + 1); x.lineTo(83, y + 8); x.lineTo(97, y - 8); x.stroke(); }
+  }
+  x.fillStyle = '#e9edeb';
+  for (const [y, g] of [[54, 82], [116, 94], [178, 62]]) {
+    x.globalAlpha = 1; x.fillRect(128, y, g, 11);
+    x.globalAlpha = .5; x.fillRect(128, y + 19, Math.round(g * .62), 8);
+  }
+  x.globalAlpha = 1;
+  return c.toDataURL('image/png');
+}
+function masaKur(d) {
+  S.masa = d;
+  S.masaIci = !!(d.app && d.app.dock && d.window);
+  if (d.os && typeof d.os.platform === 'function') {
+    try { Promise.resolve(d.os.platform()).then(pf => { if (typeof pf === 'string') { S.platform = pf; ciz(); } }).catch(() => {}); } catch (e) { /* önemsiz */ }
+  }
+  if (S.masaIci) {
+    try { Promise.resolve(d.app.dock.setIcon(simgeCiz())).catch(() => {}); } catch (e) { /* simge isteğe bağlı */ }
+    // Pencere boyutu bir kez önerilir; sonrasında kullanıcının verdiği boyuta dokunulmaz.
+    const imza = JSON.stringify(PENCERE);
+    let onceki = '';
+    try { onceki = localStorage.getItem('hzt-pencere') || ''; } catch (e) { /* önemsiz */ }
+    if (onceki !== imza && typeof d.window.setOptions === 'function') {
+      try { localStorage.setItem('hzt-pencere', imza); } catch (e) { /* önemsiz */ }
+      try {
+        Promise.resolve(d.window.setOptions(PENCERE)).then(r => {
+          if (r && r.applied === 'next_open') { try { localStorage.removeItem('hzt-pencere'); } catch (e) { /* önemsiz */ } }
+        }).catch(() => {});
+      } catch (e) { /* pencere seçenekleri isteğe bağlı */ }
+    }
+  } else if (d.install && typeof d.install.state === 'function') {
+    Promise.resolve(d.install.state()).then(durum => { S.kur = durum; ciz(); }).catch(() => {});
+  }
+  ciz();
+}
+function kurDugme() {                       // gösterilecek düğme metni ya da ''
+  const ins = S.masa && !S.masaIci && S.masa.install;
+  if (!ins) return '';
+  if (S.kur === 'available') return 'Uygulama olarak kur';
+  if (S.kur === 'installed' && typeof ins.open === 'function') return 'Uygulamayı aç';
+  return '';
+}
+function kurTikla() {                       // doğrudan tıklamadan çağrılmalı
+  const ins = S.masa && S.masa.install;
+  if (!ins) return;
+  const ac = S.kur === 'installed' && typeof ins.open === 'function';
+  const olmadi = () => {
+    if (ac) { S.kurMesaj = 'Uygulama açılamadı. Dosyası taşınmış ya da silinmiş olabilir; aşağıdaki adımlarla kaldırıp yeniden kurun.'; bildir('Uygulama açılamadı; Ayarlar’daki adımlarla yeniden kurun.'); }
+    else { S.kurMesaj = 'Bu pencereden kurulamadı. Kurulum yalnızca Claude masaüstü uygulamasının ana penceresinden yapılabiliyor.'; bildir('Bu pencereden kurulamadı; sayfayı Claude masaüstü uygulamasında açın.'); }
+    ciz();
+  };
+  let soz;
+  try { soz = ac ? ins.open() : ins.request(); } catch (e) { olmadi(); return; }
+  Promise.resolve(soz).then(sonuc => {
+    if (sonuc === 'installed') { S.kur = 'installed'; S.kurMesaj = ''; bildir('Uygulama kuruluyor; hazır olunca kendi penceresinde açılır.'); ciz(); }
+    else if (sonuc === 'failed' || sonuc === 'unavailable') olmadi();
+    else { if (sonuc === 'opened') S.kurMesaj = ''; ciz(); }
+  }).catch(olmadi);
+}
+let sonRozet = null;
+function rozetGuncelle() {                  // uygulama simgesinde: bugün görülmeyi bekleyen hekim sayısı
+  if (!S.masaIci || !hazir()) return;
+  const dock = S.masa.app.dock;
+  if (typeof dock.setBadge !== 'function') return;
+  const gi = dow(S.bugun);
+  let n = 0;
+  if (gi < 5) for (const k of haftaAl(mondayOf(S.bugun)).gunler[gi].kalem) if (!k.ziyaret && k.planda) n++;
+  const metin = n ? String(n) : '';
+  if (metin === sonRozet) return;
+  sonRozet = metin;
+  try { Promise.resolve(dock.setBadge(metin)).catch(() => {}); } catch (e) { /* rozet isteğe bağlı */ }
+}
+
+/* ───────── Excel ───────── */
+function betikYukle(src) {
+  return new Promise((coz, red) => {
+    if (window.XLSX) return coz();
+    const s = document.createElement('script');
+    s.src = src; s.onload = () => coz(); s.onerror = () => red(new Error('yüklenemedi'));
+    document.head.append(s);
+  });
+}
+async function excelIndir() {
+  if (!S.dl) return;
+  const dugme = $('#ay-excel');
+  if (dugme) dugme.disabled = true;
+  try {
+    await betikYukle('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const X = window.XLSX;
+    const tarihHucre = iso => (iso ? { t: 'n', v: diffDays(iso, '1899-12-30'), z: 'dd.mm.yyyy' } : '');
+    const durumAd = { disi: 'Rota dışı', ilk: 'İlk ziyaret bekleniyor', gec: 'Gecikti', yakin: '7 gün içinde', planli: 'Planlı' };
+    const hekimler = Array.from(S.docs.values()).sort((a, b) => (GRUPLAR.indexOf(a.grup) - GRUPLAR.indexOf(b.grup)) || trCmp(a.ad, b.ad));
+    const s1 = [['Grup', 'Ad Soyad', 'Branş', 'Ünite', 'Semt', 'Hat', 'Rotada mı?', 'Sıklık (gün)', 'Son Ziyaret', 'Sıradaki Ziyaret', 'Durum', 'Gecikme (gün)', 'Toplam Ziyaret', 'Saha Notu']];
+    for (const d of hekimler) {
+      const st = simdiki(d);
+      s1.push([d.grup, d.ad, d.brans, d.unite, d.semt, d.bolge, d.rotada ? 'Evet' : 'Hayır', sikGun(d), tarihHucre(st.son), tarihHucre(st.vade), durumAd[st.kod], st.gec > 0 ? st.gec : '', d.v.length, d.not]);
+    }
+    const s2 = [['Tarih', 'Gün', 'Ad Soyad', 'Grup', 'Hat', 'Semt', 'Ünite', 'Not']];
+    const tum = [];
+    for (const d of hekimler) for (const t of d.v) tum.push({ d, t });
+    tum.sort((a, b) => (a.t < b.t ? 1 : a.t > b.t ? -1 : 0) || trCmp(a.d.ad, b.d.ad));
+    for (const z of tum) s2.push([tarihHucre(z.t), GUN_UZUN[dow(z.t)], z.d.ad, z.d.grup, z.d.bolge, z.d.semt, z.d.unite, ziyaretNotu(z.d, z.t)]);
+    const haftaSayfa = mon => {
+      const H = haftaAl(mon), v = [['Tarih', 'Gün', 'Saat', 'Hat', 'Ad Soyad', 'Grup', 'Semt', 'Ünite', 'Durum']];
+      for (const g of H.gunler) for (const d of g.sira) for (const k of d.kalemler) v.push([tarihHucre(g.tarih), GUN_UZUN[g.i], dkYaz(d.bas), k.d.bolge, k.d.ad, k.d.grup, k.d.semt, k.d.unite, k.ziyaret ? (k.planda ? 'Görüldü' : 'Görüldü (plan dışı)') : 'Bekliyor']);
+      for (const k of H.bekleyen) v.push(['', 'Planda değil', '', k.d.bolge, k.d.ad, k.d.grup, k.d.semt, k.d.unite, bekleNeden(k)]);
+      return v;
+    };
+    const buHafta = mondayOf(S.bugun);
+    const wb = X.utils.book_new();
+    const sayfa = (ad, veri, gen) => { const ws = X.utils.aoa_to_sheet(veri); ws['!cols'] = gen.map(w => ({ wch: w })); X.utils.book_append_sheet(wb, ws, ad); };
+    sayfa('Hekim Listesi', s1, [7, 28, 22, 24, 14, 26, 11, 11, 13, 15, 22, 13, 13, 70]);
+    sayfa('Ziyaretler', s2, [12, 12, 28, 7, 26, 14, 24, 50]);
+    sayfa('Bu Hafta', haftaSayfa(buHafta), [12, 13, 7, 26, 28, 7, 14, 24, 22]);
+    sayfa('Gelecek Hafta', haftaSayfa(addDays(buHafta, 7)), [12, 13, 7, 26, 28, 7, 14, 24, 22]);
+    const veri = X.write(wb, { bookType: 'xlsx', type: 'array' });
+    await S.dl.save({ filename: 'hekim-ziyaret-takibi-' + S.bugun + '.xlsx', data: veri });
+    bildir('Excel dosyası kaydedildi.');
+  } catch (e) {
+    if (!(e && e.code === 'declined')) bildir(e && e.code === 'host_unavailable' ? 'Bu uygulamadan dosya kaydedilemiyor; sayfayı tarayıcıda açın.' : 'Excel dosyası hazırlanamadı.');
+  } finally { if (dugme) dugme.disabled = false; }
+}
+
+/* ───────── pencere (dialog) ───────── */
+const dlg = $('#dlg'), dlgIc = $('#dlg-ic');
+let D = null;
+function dlgAc(d) {
+  D = d; dlgCiz();
+  if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } }
+}
+function dlgKapat() { if (dlg.open) dlg.close(); D = null; }
+dlg.addEventListener('close', () => { D = null; dlgIc.replaceChildren(); });
+dlg.addEventListener('click', e => { if (e.target === dlg) dlgKapat(); });
+function kapatDugme() { return h('button', { type: 'button', class: 'ib', 'aria-label': 'Kapat', onclick: dlgKapat }, ikon('kapat')); }
+function dlgMesaj() {
+  if (!D || !D.msg) return null;
+  return h('p', { class: 'dl-msg' + (D.msgKrit ? ' crit' : ''), role: 'status' }, D.msg, ' ',
+    D.msgGeri ? h('button', { type: 'button', class: 'lk', onclick: () => { const f = D.msgGeri; D.msg = ''; D.msgGeri = null; f(); dlgCiz(); } }, D.msgEylem || 'Geri al') : null);
+}
+function dlgCiz() {
+  if (!D) return;
+  dlgIc.style.removeProperty('--line');
+  if (D.tur === 'hekim') dlgHekim();
+  else if (D.tur === 'duzen') dlgDuzen();
+  else if (D.tur === 'not') dlgNot();
+  else if (D.tur === 'sec') dlgSec();
+  else if (D.tur === 'gun') dlgGun();
+  else if (D.tur === 'saat') dlgSaat();
+  else if (D.tur === 'gunayar') dlgGunAyar();
+  else dlgMod();
+}
+function kv(a, b) { return h('div', null, h('dt', null, a), h('dd', null, b)); }
+function dlgYok() {
+  yerlestir(dlgIc, h('div', { class: 'dl-h' }, h('div', { class: 'dl-t' }, h('h2', { id: 'dlg-baslik' }, 'Hekim bulunamadı'), h('p', null, 'Bu kayıt listeden kaldırılmış.')), kapatDugme()), h('div', { class: 'dl-b' }));
+}
+function dlgHekim() {
+  const d = S.docs.get(D.id);
+  if (!d) return dlgYok();
+  const st = simdiki(d), renk = hatRenk(d.bolge);
+  if (renk) dlgIc.style.setProperty('--line', renk);
+  if (D.zt == null) D.zt = S.bugun;
+  if (D.zn == null) D.zn = '';
+  const ekleForm = S.yaz ? [h('h3', null, 'Ziyaret ekle'), h('div', { class: 'ze' },
+    h('input', { type: 'date', id: 'ze-t', 'aria-label': 'Ziyaret tarihi', max: S.bugun, value: D.zt, oninput: e => { D.zt = e.target.value; } }),
+    h('input', { type: 'text', id: 'ze-n', 'aria-label': 'Ziyaret notu', placeholder: 'Not (isteğe bağlı)', maxlength: 400, value: D.zn, oninput: e => { D.zn = e.target.value; } }),
+    h('button', { type: 'button', class: 'btn pri', 'data-fk': 'ze-b', onclick: () => {
+      const t = D.zt, n = tekBosluk(D.zn);
+      if (!isISO(t) || t > S.bugun) { D.msg = 'Bugün ya da daha eski bir tarih seçin.'; D.msgKrit = true; D.msgGeri = null; return dlgCiz(); }
+      const kayit = n ? { at: Date.now(), n } : { at: Date.now() };
+      D.zn = ''; D.msg = ''; D.msgKrit = false;
+      hekimYaz(d.id, { z: { [t]: kayit } }).then(() => { if (D && D.tur === 'hekim') { D.msg = tarihTam(t) + ' ziyareti eklendi.'; D.msgKrit = false; D.msgGeri = null; dlgCiz(); } }).catch(() => {});
+    } }, 'Ziyareti kaydet'))] : null;
+  const gecmis = d.v.length ? h('ul', { class: 'gl' }, d.v.slice().reverse().map(t => {
+    const n = ziyaretNotu(d, t), z = d.z[t];
+    return h('li', null,
+      h('span', { class: 'gl-t' }, tarihTam(t)),
+      h('span', { class: 'gl-n' }, n || (z && z.at === 0 ? 'Excel listesinden aktarıldı' : '')),
+      S.yaz ? h('span', { class: 'gl-a' },
+        h('button', { type: 'button', class: 'lk', 'data-fk': 'gn-' + t, onclick: () => dlgAc({ tur: 'not', id: d.id, t, geri: true }) }, n ? 'Notu düzenle' : 'Not ekle'),
+        h('button', { type: 'button', class: 'lk crit', 'data-fk': 'gs-' + t, onclick: () => {
+          const eski = z && typeof z === 'object' ? Object.assign({}, z) : { at: Date.now() };
+          hekimYaz(d.id, { z: { [t]: null } }).then(() => { if (D && D.tur === 'hekim') { D.msg = tarihTam(t) + ' ziyareti silindi.'; D.msgKrit = false; D.msgEylem = 'Geri al'; D.msgGeri = () => { hekimYaz(d.id, { z: { [t]: eski } }).catch(() => {}); }; dlgCiz(); } }).catch(() => {});
+        } }, 'Sil')) : null);
+  })) : h('p', { class: 'empty' }, 'Henüz kayıtlı ziyaret yok.');
+  const buH = mondayOf(S.bugun), pm = S.hafta && S.hafta >= buH ? S.hafta : buH;     // plan sekmesinde açık olan hafta (geçmişse bu hafta)
+  const PH = haftaAl(pm), pk = kalemBul(PH, d.id), ps = kalemSaat(PH, pk);
+  const planMetin = pk && pk.ziyaret ? tarihGun(pk.ziyaret) + ' günü görüldü'
+    : pk && pk.gun >= 0 ? GUN_UZUN[pk.gun] + ' ' + tarihKisa(addDays(pm, pk.gun)) + ' planında' + (ps ? ' · ' + ps : '') + (pk.elle ? ' · elle eklendi' : '')
+    : pk ? 'Planda değil · ' + bekleNeden(pk).toLocaleLowerCase('tr-TR')
+    : d.rotada ? 'Planda değil · vadesi bu hafta gelmiyor' : 'Planda değil · rota dışı';
+  const planKutu = h('div', { class: 'fn' }, h('b', null, haftaBaslik(pm) + ' haftası'), h('p', null, planMetin),
+    S.yaz && !(pk && pk.ziyaret) ? h('button', { type: 'button', class: 'lk', 'data-fk': 'pl-gun', onclick: () => dlgAc({ tur: 'gun', id: d.id, hafta: pm, geri: true }) }, pk && pk.gun >= 0 ? 'Günü değiştir ya da plandan çıkar' : 'Bu haftanın planına ekle') : null);
+  yerlestir(dlgIc,
+    h('div', { class: 'dl-h' },
+      h('div', { class: 'dl-t' }, h('h2', { id: 'dlg-baslik' }, d.ad), h('p', null, [d.brans, d.unite].filter(Boolean).join(' · ') || '—')),
+      grupRozet(d), kapatDugme()),
+    h('div', { class: 'dl-b' },
+      h('div', { class: 'dl-chips' }, durumCip(st), d.bolge ? h('span', { class: 'chip' }, hatRozet(d.bolge), d.semt || d.bolge) : null),
+      h('dl', { class: 'kv' },
+        kv('Hat', d.bolge || 'Hat yok'), kv('Semt', d.semt || '—'),
+        kv('Sıklık', sikGun(d) + ' günde 1' + (d.sik ? ' (hekime özel)' : ' (' + d.grup + ' grubu)')), kv('Toplam ziyaret', String(d.v.length)),
+        kv('Son ziyaret', st.son ? tarihTam(st.son) : 'Henüz görülmedi'), kv('Sıradaki ziyaret', d.rotada ? tarihTam(st.vade) : 'Rota dışı'),
+        d.sinif ? kv('Eski sınıf', d.sinif) : null),
+      planKutu,
+      d.not ? h('div', { class: 'fn' }, h('b', null, 'Saha notu'), h('p', null, d.not)) : null,
+      dlgMesaj(),
+      ekleForm,
+      h('h3', null, 'Ziyaret geçmişi'), gecmis,
+      S.yaz ? h('div', { class: 'dl-act' }, h('button', { type: 'button', class: 'btn', 'data-fk': 'duz', onclick: () => dlgAc({ tur: 'duzen', id: d.id }) }, 'Bilgileri düzenle')) : null));
+}
+function dlgNot() {
+  const d = S.docs.get(D.id);
+  if (!d) return dlgYok();
+  if (D.n == null) D.n = ziyaretNotu(d, D.t);
+  const geri = () => { if (D.geri) dlgAc({ tur: 'hekim', id: d.id }); else dlgKapat(); };
+  yerlestir(dlgIc,
+    h('div', { class: 'dl-h', style: hatStil(d.bolge) },
+      h('div', { class: 'dl-t' }, h('h2', { id: 'dlg-baslik' }, 'Ziyaret notu'), h('p', null, d.ad + ' · ' + tarihTam(D.t))), kapatDugme()),
+    h('div', { class: 'dl-b' },
+      h('textarea', { id: 'zn-metin', 'aria-label': 'Ziyaret notu', maxlength: 600, placeholder: 'Görüşmede konuşulanlar, çalışılan ürünler, bir sonraki ziyaret için hatırlatma…', value: D.n, oninput: e => { D.n = e.target.value; } }),
+      dlgMesaj(),
+      h('div', { class: 'dl-act' },
+        h('button', { type: 'button', class: 'btn pri', onclick: () => {
+          const n = (D.n || '').trim();
+          hekimYaz(d.id, { z: { [D.t]: { n } } }).then(() => { if (D && D.tur === 'not') geri(); }).catch(() => {});
+        } }, 'Notu kaydet'),
+        h('button', { type: 'button', class: 'btn', onclick: geri }, 'Vazgeç'))));
+  const ta = $('#zn-metin');
+  if (ta && document.activeElement !== ta) ta.focus();
+}
+function dlgSec() {
+  const plan = D.mod === 'plan';
+  yerlestir(dlgIc,
+    h('div', { class: 'dl-h' },
+      h('div', { class: 'dl-t' }, h('h2', { id: 'dlg-baslik' }, plan ? 'Plana hekim ekle' : 'Görülen hekim ekle'),
+        h('p', null, tarihTam(D.tarih) + (plan ? ' planına eklenir; gördüğünüzde işaretlersiniz' : ' tarihine görüldü olarak kaydedilir'))), kapatDugme()),
+    h('div', { class: 'dl-b' },
+      h('input', { type: 'search', id: 'sec-q', 'data-fk': 'sec-q', 'aria-label': 'Hekim ara', placeholder: 'Hekim, ünite veya semt ara', autocomplete: 'off', value: D.q || '', oninput: e => { D.q = e.target.value; secListe(); } }),
+      dlgMesaj(),
+      h('div', { id: 'sec-liste' }),
+      plan ? h('div', { class: 'dl-act' }, h('button', { type: 'button', class: 'btn pri', 'data-fk': 'sec-bitti', onclick: dlgKapat }, 'Bitti')) : null));
+  secListe();
+  if (!D.odak) {                             // yalnızca ilk açılışta; dokunmatik ekranda plan eklerken klavye listeyi kapatmasın
+    D.odak = true;
+    const q = $('#sec-q');
+    let ince = true;
+    try { ince = !plan || matchMedia('(pointer:fine)').matches; } catch (e) { /* önemsiz */ }
+    if (q && ince) q.focus();
+  }
+}
+function secListe() {
+  const kok = $('#sec-liste');
+  if (!kok || !D || D.tur !== 'sec') return;
+  const plan = D.mod === 'plan', tarih = D.tarih, mon = mondayOf(tarih), H = haftaAl(mon), g = H.gunler[dow(tarih)];
+  const q = sade(D.q || '');
+  const durum = new Map();
+  for (const k of H.tum) durum.set(k.d.id, k);
+  const oneri = new Set(g.oneri.map(k => k.d.id));
+  const l = [];
+  for (const d of S.docs.values()) {
+    const k = durum.get(d.id);
+    if (plan ? !!(k && (k.ziyaret || k.gun === g.i)) : !!d.z[tarih]) continue;
+    if (q && sade(d.ad + ' ' + d.unite + ' ' + d.semt + ' ' + d.brans).indexOf(q) < 0) continue;
+    l.push(d);
+  }
+  // plan: önce bu günün hatlarında bekleyenler, sonra vadesi gelip planda olmayanlar, sonra diğerleri; ziyaret: önce o günün planındakiler
+  const sinif = d => { const k = durum.get(d.id); return plan ? (oneri.has(d.id) ? 0 : k && !k.planda ? 1 : 2) : (k && !k.ziyaret && k.gun === g.i ? 0 : 1); };
+  const oran = d => { const k = durum.get(d.id); return k ? k.oran : -1e9; };
+  l.sort((a, b) => (sinif(a) - sinif(b)) || (plan && sinif(a) < 2 ? oran(b) - oran(a) : 0) || trCmp(a.ad, b.ad));
+  if (!l.length) return yerlestir(kok, h('p', { class: 'empty' }, 'Eşleşen hekim yok.'),
+    S.yaz && tekBosluk(D.q) ? h('button', { type: 'button', class: 'btn', 'data-fk': 'sec-yeni', onclick: () => dlgAc({ tur: 'duzen', id: '', ad0: tekBosluk(D.q) }) }, ikon('arti'), '“' + tekBosluk(D.q) + '” adıyla yeni hekim ekle') : null);
+  const etiket = d => {
+    const k = durum.get(d.id);
+    if (!plan) return k && !k.ziyaret && k.gun === g.i ? 'bu günün planında' : '';
+    if (!k) return d.rotada ? 'vadesi ' + tarihKisa(simdiki(d).vade) : 'rota dışı';
+    if (k.gun >= 0) return GUN_UZUN[k.gun] + ' planında, buraya taşınır';
+    return k.cikti ? 'plandan çıkarılmıştı' : k.devir ? 'gecikmiş' : 'vadesi geldi';
+  };
+  const sec = d => {
+    if (plan) { planGun(mon, d.id, tarih, d.ad + ' · ' + tarihGun(tarih) + ' planına eklendi'); return; }
+    dlgKapat();
+    hekimYaz(d.id, { z: { [tarih]: { at: Date.now() } } })
+      .then(() => bildir(d.ad + ' · ' + tarihGun(tarih) + ' görüldü', 'Geri al', () => { hekimYaz(d.id, { z: { [tarih]: null } }).catch(() => {}); }))
+      .catch(() => {});
+  };
+  // plan: aynı kurumdan, henüz hiçbir güne konmamış birden çok hekim varsa önce "tümünü ekle" satırı, altında o hekimler
+  const toplu = new Map(), dugumler = [];
+  if (plan) for (const d of l) {
+    const k = durum.get(d.id);
+    if (!kurum(d) || (k && k.gun >= 0)) continue;
+    const key = durakKey(d);
+    if (!toplu.has(key)) toplu.set(key, []);
+    toplu.get(key).push(d);
+  }
+  const satirEkle = d => dugumler.push(h('button', { type: 'button', 'data-fk': 'ps-' + d.id, onclick: () => sec(d) },
+    h('span', null, h('b', null, d.ad), h('small', null, [d.brans, d.unite, d.semt, etiket(d)].filter(Boolean).join(' · '))), grupRozet(d)));
+  const basildi = new Set();
+  let kalan = 0;
+  for (const d of l) {
+    if (basildi.has(d.id)) continue;
+    if (dugumler.length >= 40) { kalan++; continue; }
+    const k = durum.get(d.id), grup = kurum(d) && !(k && k.gun >= 0) ? toplu.get(durakKey(d)) : null;
+    if (grup && grup.length > 1) {
+      dugumler.push(h('button', { type: 'button', class: 'pk-g', 'data-fk': 'pg-' + grup[0].id, onclick: () => {
+        planGunler(mon, grup.map(x => x.id), tarih, d.unite + ': ' + grup.length + ' hekim ' + tarihGun(tarih) + ' planına eklendi');
+      } }, h('span', null, h('b', null, d.unite), h('small', null, [d.semt, grup.length + ' hekimin tümünü ekle'].filter(Boolean).join(' · '))), h('span', { class: 'chip' }, '+' + grup.length)));
+      for (const x of grup) { basildi.add(x.id); satirEkle(x); }
+    } else { basildi.add(d.id); satirEkle(d); }
+  }
+  yerlestir(kok,
+    h('div', { class: 'pick' }, dugumler),
+    kalan ? h('p', { class: 'hint' }, 'Daha ' + kalan + ' hekim var; bulmak için aramayı daraltın.') : null);
+}
+function dlgGun() {                         // bir hekimi haftanın bir gününe alma / plandan çıkarma
+  const d = S.docs.get(D.id);
+  if (!d) return dlgYok();
+  const mon = D.hafta, H = haftaAl(mon), k = kalemBul(H, d.id), o = planAl(mon).p[d.id], geri = !!D.geri;
+  const bitir = () => { if (geri) dlgAc({ tur: 'hekim', id: d.id }); else dlgKapat(); };
+  const sec = (g, mesaj) => { bitir(); planGun(mon, d.id, g, mesaj); };
+  yerlestir(dlgIc,
+    h('div', { class: 'dl-h', style: hatStil(d.bolge) },
+      h('div', { class: 'dl-t' }, h('h2', { id: 'dlg-baslik' }, 'Hangi güne?'), h('p', null, d.ad + ' · ' + haftaBaslik(mon) + ' haftası')), kapatDugme()),
+    h('div', { class: 'dl-b' },
+      h('div', { class: 'pick' }, H.gunler.slice(0, 5).map(g => {
+        const burada = !!k && !k.ziyaret && k.gun === g.i, gecti = g.tarih < S.bugun;
+        return h('button', { type: 'button', disabled: burada || gecti || null, 'data-fk': 'gs-' + g.i, onclick: () => sec(g.tarih, d.ad + ' · ' + tarihGun(g.tarih) + ' planına alındı') },
+          h('span', null, h('b', null, GUN_UZUN[g.i] + ' · ' + tarihKisa(g.tarih)),
+            h('small', null, [burada ? 'şu an bu günde' : gecti ? 'geçti' : '', g.tatil ? 'Tatil' : g.hat, g.kalem.length ? g.kalem.length + ' hekim · ' + saatAralik(g.bas, g.bit) : 'boş'].filter(Boolean).join(' · '))),
+          g.hat && !g.tatil ? hatRozet(g.hat) : h('span'));
+      })),
+      h('div', { class: 'dl-act' },
+        k && k.gun >= 0 && !k.ziyaret ? h('button', { type: 'button', class: 'btn danger', 'data-fk': 'gs-cik', onclick: () => sec(k.aday ? '-' : null, d.ad + ' bu haftanın planından çıkarıldı') }, 'Bu haftanın planından çıkar') : null,
+        o && o.g ? h('button', { type: 'button', class: 'btn', 'data-fk': 'gs-oto', onclick: () => sec(null, d.ad + ' otomatik plana bırakıldı') }, 'Otomatik plana bırak') : null,
+        h('button', { type: 'button', class: 'btn', onclick: bitir }, 'Vazgeç'))));
+}
+function dlgSaat() {                        // bir durağın başlangıç saati
+  if (D.v == null) D.v = D.deger;
+  const kaydet = s => {
+    const mon = D.hafta, y = {};
+    for (const id of D.ids) y[id] = { s };
+    dlgKapat();
+    planYaz(mon, { p: y }).catch(() => {});
+  };
+  yerlestir(dlgIc,
+    h('div', { class: 'dl-h' }, h('div', { class: 'dl-t' }, h('h2', { id: 'dlg-baslik' }, 'Durak saati'), h('p', null, D.ad + ' · ' + tarihTam(D.tarih))), kapatDugme()),
+    h('div', { class: 'dl-b' },
+      h('input', { type: 'time', id: 'sa-t', 'data-fk': 'sa-t', 'aria-label': 'Başlangıç saati', step: 300, value: D.v, oninput: e => { D.v = e.target.value; } }),
+      D.hata ? h('p', { class: 'dl-msg crit', role: 'alert' }, D.hata) : null,
+      h('p', { class: 'hint' }, 'Saat verdiğiniz durak o saate sabitlenir; saat vermedikleriniz çevresine kendiliğinden dizilir.'),
+      h('div', { class: 'dl-act' },
+        h('button', { type: 'button', class: 'btn pri', 'data-fk': 'sa-k', onclick: () => {
+          const v = dkOku(D.v, -1);
+          if (v < 0) { D.hata = 'Geçerli bir saat girin.'; return dlgCiz(); }
+          kaydet(dkYaz(v));
+        } }, 'Kaydet'),
+        D.sabit ? h('button', { type: 'button', class: 'btn', 'data-fk': 'sa-o', onclick: () => kaydet(null) }, 'Otomatik saate dön') : null,
+        h('button', { type: 'button', class: 'btn', onclick: dlgKapat }, 'Vazgeç'))));
+}
+function dlgGunAyar() {                     // tatil / elle planlanan gün
+  const mon = D.hafta, P = planAl(mon), t = D.tarih;
+  const yaz = (alan, deger) => {
+    const yama = { [alan]: { [t]: deger ? true : null } };
+    if (alan === 'e' && deger) {             // şu anki liste elle plana dönüşür; hiçbir hekim kaybolmaz
+      const p = {};
+      for (const k of haftaAl(mon).gunler[dow(t)].kalem) if (!k.ziyaret && !k.elle) p[k.d.id] = { g: t };
+      if (Object.keys(p).length) yama.p = p;
+    }
+    const son = () => { if (D && D.tur === 'gunayar') dlgCiz(); };
+    planYaz(mon, yama).then(son).catch(son);
+  };
+  yerlestir(dlgIc,
+    h('div', { class: 'dl-h' }, h('div', { class: 'dl-t' }, h('h2', { id: 'dlg-baslik' }, 'Gün seçenekleri'), h('p', null, tarihTam(t))), kapatDugme()),
+    h('div', { class: 'dl-b' },
+      h('label', { class: 'opt', for: 'ga-t' },
+        h('input', { type: 'checkbox', id: 'ga-t', 'data-fk': 'ga-t', checked: P.t[t] ? true : null, onchange: e => yaz('t', e.target.checked) }),
+        h('span', null, h('b', null, 'Tatil / izin günü'), h('small', null, 'Bu güne hekim planlanmaz. Hattın vadesi gelen hekimleri aynı hattın diğer gününe geçer ya da planda olmayanlar listesinde bekler.'))),
+      h('label', { class: 'opt', for: 'ga-e' },
+        h('input', { type: 'checkbox', id: 'ga-e', 'data-fk': 'ga-e', checked: P.e[t] ? true : null, onchange: e => yaz('e', e.target.checked) }),
+        h('span', null, h('b', null, 'Bu günü elle planlıyorum'), h('small', null, 'Şu anki liste olduğu gibi kalır; otomatik öneri bundan sonra bu güne hekim ekleyip çıkarmaz.'))),
+      dlgMesaj(),
+      h('div', { class: 'dl-act' }, h('button', { type: 'button', class: 'btn pri', onclick: dlgKapat }, 'Tamam'))));
+}
+function dlgMod() {
+  if (SNAP) return yerlestir(dlgIc,
+    h('div', { class: 'dl-h' }, h('div', { class: 'dl-t' }, h('h2', { id: 'dlg-baslik' }, 'Salt okunur kopya'), h('p', null, 'Veriler ' + (snapZaman() || '—') + ' itibarıyla.')), kapatDugme()),
+    h('div', { class: 'dl-b' },
+      h('p', { style: 'margin:4px 0 0' }, 'Bu sayfa, ziyaret takibinin belirli aralıklarla yenilenen bir kopyasıdır: planı, görülen hekimleri ve özeti gösterir, hiçbir şey değiştirilemez. Son yenilemeden sonra yapılan işaretlemeler bir sonraki yenilemede görünür.'),
+      SNAP.yenileme ? h('p', { class: 'hint' }, SNAP.yenileme) : null,
+      h('div', { class: 'dl-act' }, h('button', { type: 'button', class: 'btn pri', onclick: dlgKapat }, 'Tamam'))));
+  yerlestir(dlgIc,
+    h('div', { class: 'dl-h' }, h('div', { class: 'dl-t' }, h('h2', { id: 'dlg-baslik' }, 'Salt okunur görünüm'), h('p', null, 'Planı, görülen hekimleri ve özeti canlı izleyebilirsiniz.')), kapatDugme()),
+    h('div', { class: 'dl-b' },
+      h('p', { style: 'margin:4px 0 0' }, 'Bu bağlantıyla sayfayı yalnızca izlersiniz; sahibi bir şey işaretlediğinde ya da planı değiştirdiğinde ekranınız kendiliğinden güncellenir. İşaretleme ve düzenleme yalnızca sayfanın sahibine ve onun düzenleme yetkisi verdiği kişilere açıktır.'),
+      S.yazBilinen ? null : h('p', { class: 'hint' }, 'Sahibi ya da düzenleyici olduğunuz halde bu ekranı görüyorsanız düzenlemeyi açmayı deneyin.'),
+      h('div', { class: 'dl-act' },
+        S.yazBilinen ? h('button', { type: 'button', class: 'btn pri', onclick: dlgKapat }, 'Tamam')
+          : h('button', { type: 'button', class: 'btn', onclick: () => { S.yaz = true; S.yazBilinen = false; S.yazRed = false; dlgKapat(); ciz(); } }, 'Düzenlemeyi aç'))));
+}
+function dlgDuzen() {
+  const yeni = !D.id, d = yeni ? null : S.docs.get(D.id);
+  if (!yeni && !d) return dlgYok();
+  if (!D.f) D.f = yeni
+    ? { ad: D.ad0 || '', brans: '', unite: '', semt: '', bolge: S.cfg.bolgeler[0] || '', yeniBolge: '', grup: 'A2', sik: '', rotada: true, not: '' }
+    : { ad: d.ad, brans: d.brans, unite: d.unite, semt: d.semt, bolge: d.bolge, yeniBolge: '', grup: d.grup, sik: d.sik ? String(d.sik) : '', rotada: d.rotada, not: d.not };
+  const f = D.f, bl = bolgeListesi();
+  const hepsi = Array.from(S.docs.values());
+  const essiz = fn => Array.from(new Set(hepsi.map(fn).filter(Boolean))).sort(trCmp);
+  const semtler = Array.from(new Set((S.cfg.semtler[f.bolge] || []).concat(hepsi.filter(x => x.bolge === f.bolge).map(x => x.semt)).filter(Boolean)));
+  const alan = (etiket, id, anahtar, ek) => h('label', { class: ek && ek.full ? 'full' : null, for: id }, h('span', null, etiket),
+    h('input', Object.assign({ type: 'text', id, value: f[anahtar], maxlength: 120, autocomplete: 'off', oninput: e => { f[anahtar] = e.target.value; } }, (ek && ek.oz) || {})));
+  yerlestir(dlgIc,
+    h('div', { class: 'dl-h', style: hatStil(f.bolge) },
+      h('div', { class: 'dl-t' }, h('h2', { id: 'dlg-baslik' }, yeni ? 'Yeni hekim' : 'Bilgileri düzenle'), h('p', null, yeni ? 'Eklenen hekim vadesi gelince otomatik plana aday olur; dilediğiniz güne elle de ekleyebilirsiniz.' : d.ad)), kapatDugme()),
+    h('div', { class: 'dl-b' },
+      h('div', { class: 'frm' },
+        alan('Ad soyad', 'hf-ad', 'ad', { full: true }),
+        alan('Branş', 'hf-brans', 'brans', { oz: { list: 'hl-brans' } }),
+        alan('Ünite', 'hf-unite', 'unite', { oz: { list: 'hl-unite', placeholder: 'Hastane, klinik, muayenehane' } }),
+        h('label', { for: 'hf-bolge' }, h('span', null, 'Hat'),
+          h('select', { id: 'hf-bolge', value: f.bolge, onchange: e => { f.bolge = e.target.value; dlgCiz(); const s = $('#hf-bolge'); if (s) s.focus(); } },
+            bl.map(b => h('option', { value: b }, b)), h('option', { value: '' }, 'Hat yok (rota dışı)'), h('option', { value: '__yeni' }, 'Yeni hat ekle…'))),
+        alan('Semt', 'hf-semt', 'semt', { oz: { list: 'hl-semt' } }),
+        f.bolge === '__yeni' ? alan('Yeni hattın adı', 'hf-yeni', 'yeniBolge', { full: true, oz: { placeholder: 'Örn. Beşiktaş-Ortaköy' } }) : null,
+        h('label', { for: 'hf-grup' }, h('span', null, 'Grup'),
+          h('select', { id: 'hf-grup', value: f.grup, onchange: e => { f.grup = e.target.value; } }, GRUPLAR.map(g => h('option', { value: g }, g + ' · ' + S.cfg.sik[g] + ' günde 1')))),
+        h('label', { for: 'hf-sik' }, h('span', null, 'Hekime özel sıklık (gün)'),
+          h('input', { type: 'number', id: 'hf-sik', min: 1, max: 365, step: 1, inputmode: 'numeric', placeholder: 'Boşsa grup sıklığı', value: f.sik, oninput: e => { f.sik = e.target.value; } })),
+        h('label', { class: 'full chk', for: 'hf-rota' },
+          h('input', { type: 'checkbox', id: 'hf-rota', checked: !!f.rotada && f.bolge !== '', disabled: f.bolge === '', onchange: e => { f.rotada = e.target.checked; } }),
+          'Rota planına dahil (vadesi gelince otomatik plana aday olur)'),
+        h('label', { class: 'full', for: 'hf-not' }, h('span', null, 'Saha notu'),
+          h('textarea', { id: 'hf-not', maxlength: 1000, value: f.not, oninput: e => { f.not = e.target.value; } }))),
+      h('datalist', { id: 'hl-brans' }, essiz(x => x.brans).map(x => h('option', { value: x }))),
+      h('datalist', { id: 'hl-unite' }, essiz(x => x.unite).map(x => h('option', { value: x }))),
+      h('datalist', { id: 'hl-semt' }, semtler.map(x => h('option', { value: x }))),
+      D.hata ? h('p', { class: 'dl-msg crit', role: 'alert' }, D.hata) : null,
+      h('div', { class: 'dl-act' },
+        h('button', { type: 'button', class: 'btn pri', disabled: !!D.mesgul, onclick: hekimKaydet }, D.mesgul ? 'Kaydediliyor…' : 'Kaydet'),
+        h('button', { type: 'button', class: 'btn', onclick: () => { if (yeni) dlgKapat(); else dlgAc({ tur: 'hekim', id: d.id }); } }, 'Vazgeç'),
+        yeni ? null : h('button', { type: 'button', class: 'btn danger', style: 'margin-left:auto', onclick: () => {
+          if (!D.silOnay) { D.silOnay = true; return dlgCiz(); }
+          const id = d.id, ad = d.ad;
+          sirala('h:' + id, () => yazIslem(() => S.db.doc('doctors/' + id).delete())).then(() => { dlgKapat(); bildir(ad + ' listeden silindi.'); }).catch(() => {});
+        } }, D.silOnay ? 'Evet, ziyaretleriyle birlikte sil' : 'Hekimi sil'))));
+}
+async function hekimKaydet() {
+  const f = D.f, kimlik = D.id;
+  const ad = tekBosluk(f.ad);
+  const bolge = f.bolge === '__yeni' ? tekBosluk(f.yeniBolge) : f.bolge;
+  const sik = f.sik === '' || f.sik == null ? 0 : Math.round(Number(f.sik));
+  let hata = '';
+  if (!ad) hata = 'Ad soyad boş olamaz.';
+  else if (f.bolge === '__yeni' && !bolge) hata = 'Yeni hattın adını yazın.';
+  else if (f.sik !== '' && f.sik != null && !(sik >= 1 && sik <= 365)) hata = 'Özel sıklık 1 ile 365 gün arasında olmalı.';
+  if (hata) { D.hata = hata; return dlgCiz(); }
+  const semt = tekBosluk(f.semt);
+  const veri = { ad, brans: tekBosluk(f.brans), unite: tekBosluk(f.unite), semt, bolge, grup: GRUPLAR.includes(f.grup) ? f.grup : 'B', rotada: bolge ? !!f.rotada : false, not: (f.not || '').trim() };
+  D.hata = ''; D.mesgul = true; dlgCiz();
+  try {
+    let id = kimlik;
+    if (id) {
+      const d = S.docs.get(id), yama = {};
+      for (const k in veri) if (!d || veri[k] !== d[k]) yama[k] = veri[k];
+      if (!d || sik !== d.sik) yama.sik = sik || null;
+      if (Object.keys(yama).length) await hekimYaz(id, yama);
+    } else {
+      const ref = S.db.collection('doctors').doc();
+      id = ref.id;
+      const tam = Object.assign({}, veri, { z: {}, ek: S.bugun });
+      if (sik) tam.sik = sik;
+      await sirala('h:' + id, () => yazIslem(() => ref.set(tam)));
+    }
+    await hatSemtEkle(bolge, semt);
+    if (D && D.tur === 'duzen') dlgAc({ tur: 'hekim', id, msg: kimlik ? 'Bilgiler güncellendi.' : 'Hekim eklendi.' });
+  } catch (e) {
+    if (D && D.tur === 'duzen') { D.mesgul = false; D.hata = 'Kaydedilemedi. Yeniden deneyin.'; dlgCiz(); }
+  }
+}
+
+/* ───────── olaylar ───────── */
+$('#wk-prev').addEventListener('click', () => { S.hafta = addDays(S.hafta || mondayOf(S.bugun), -7); S.gun = null; ciz(); });
+$('#wk-next').addEventListener('click', () => { S.hafta = addDays(S.hafta || mondayOf(S.bugun), 7); S.gun = null; ciz(); });
+$('#wk-now').addEventListener('click', () => { S.hafta = mondayOf(S.bugun); S.gun = null; ciz(); });
+$('#wk-ekle').addEventListener('click', () => dlgAc({ tur: 'sec', mod: 'ziyaret', tarih: S.bugun, q: '' }));
+for (const b of $$('#wk-sira button')) b.addEventListener('click', () => { S.sira = b.dataset.sira; try { localStorage.setItem('hzt-sira', S.sira); } catch (e) { /* önemsiz */ } ciz(); });
+$('#f-q').addEventListener('input', e => { S.f.q = e.target.value; ciz(); });
+$('#f-grup').addEventListener('change', e => { S.f.grup = e.target.value; ciz(); });
+$('#f-bolge').addEventListener('change', e => { S.f.bolge = e.target.value; ciz(); });
+$('#f-durum').addEventListener('change', e => { S.f.durum = e.target.value; ciz(); });
+$('#yeni-hekim').addEventListener('click', () => dlgAc({ tur: 'duzen', id: '' }));
+$('#mode').addEventListener('click', () => dlgAc({ tur: 'mod' }));
+$('#kur').addEventListener('click', kurTikla);
+$('#ay-ic').addEventListener('focusout', () => setTimeout(ciz, 0));
+for (const a of $$('.tab')) a.addEventListener('click', e => { if (SNAP) e.preventDefault(); if (S.tab !== a.dataset.tab) { S.tab = a.dataset.tab; ciz(); } });   // kopyada adresteki anahtar yerinde kalır
+addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABLAR.includes(t) && t !== S.tab) { S.tab = t; ciz(); } });
+setInterval(() => { const t = todayISO(); if (t !== S.bugun) { S.bugun = t; degisti(); } }, 60000);
+
+/* ───────── veri bağlantısı ───────── */
+function abone() {
+  const zaman = setTimeout(() => { if (!S.kesin) { S.yavas = true; cizUst(); } }, 10000);
+  const hata = e => { clearTimeout(zaman); S.veri = 'hata'; S.hataKod = e && e.code; ciz(); };
+  S.db.collection('doctors').limit(1000).onSnapshot(snap => {
+    const m = new Map();
+    for (const ds of snap.docs) if (ds.exists) m.set(ds.id, hekimOku(ds.id, ds.data()));
+    S.docs = m; S.docsGeldi = true;
+    if (!snap.metadata || !snap.metadata.fromCache) { S.kesin = true; S.yavas = false; clearTimeout(zaman); }
+    degisti();
+  }, hata);
+  S.db.collection('plans').limit(400).onSnapshot(snap => {
+    const m = new Map();
+    for (const ds of snap.docs) if (ds.exists && isISO(ds.id)) m.set(ds.id, planOku(ds.data()));
+    S.planlar = m; S.planGeldi = true;
+    degisti();
+  }, hata);
+  S.db.doc('config/main').onSnapshot(snap => {
+    S.cfgVar = !!snap.exists;
+    S.cfg = cfgOku(snap.exists ? snap.data() : null);
+    S.cfgGeldi = true;
+    degisti();
+  }, hata);
+}
+function baglan() {
+  const use = window.claude && typeof window.claude.use === 'function' ? n => Promise.resolve(window.claude.use(n)) : () => Promise.resolve(null);
+  const yavas = setTimeout(() => { if (S.veri === 'bekle') { S.yavas = true; cizUst(); } }, 10000);
+  use('db').then(db => {
+    clearTimeout(yavas);
+    if (!db) { S.veri = 'yok'; ciz(); return; }
+    S.db = db; S.veri = 'var'; S.yavas = false;
+    abone(); ciz();
+  }).catch(() => { clearTimeout(yavas); S.veri = 'yok'; ciz(); });
+  use('user').then(async u => {
+    if (!u) { S.yaz = true; S.yazBilinen = false; ciz(); return; }       // rol bildirilmedi: reddedilen yazma karar verir
+    let duz = false, sahip = false;
+    try { duz = !!(await u.canEdit()); } catch (e) { /* yok say */ }
+    try { sahip = !!(await u.isOwner()); } catch (e) { /* yok say */ }
+    S.yaz = duz || sahip; S.yazBilinen = true; ciz();
+  }).catch(() => { S.yaz = true; S.yazBilinen = false; ciz(); });
+  use('downloads').then(dl => { S.dl = dl || null; ciz(); }).catch(() => {});
+  use('desktop').then(d => { if (d) masaKur(d); }).catch(() => {});
+}
+
+/* ───────── başlangıç ───────── */
+function basla(veri) {
+  const v = veri && typeof veri === 'object' ? veri : {};
+  const hs = location.hash.slice(1);
+  S.tab = TABLAR.includes(hs) ? hs : TABLAR.includes(v.tab) ? v.tab : 'plan';
+  S.hafta = isISO(v.hafta) ? mondayOf(v.hafta) : addDays(mondayOf(S.bugun), dow(S.bugun) > 4 ? 7 : 0);    // hafta sonu açılınca gelecek haftanın planı
+  S.gun = typeof v.gun === 'number' || v.gun === 'bek' ? v.gun : null;
+  let sira = v.sira;
+  if (!sira) { try { sira = localStorage.getItem('hzt-sira'); } catch (e) { /* önemsiz */ } }
+  S.sira = sira === 'oncelik' ? 'oncelik' : 'rota';
+  if (v.f && typeof v.f === 'object') for (const k of ['q', 'grup', 'bolge', 'durum']) if (typeof v.f[k] === 'string') S.f[k] = v.f[k];
+  cizSimdi();
+  baglan();
+}
+const hot = window.claude && window.claude.hot;
+try { if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({ tab: S.tab, hafta: S.hafta, gun: S.gun, sira: S.sira, f: S.f })); } catch (e) { /* önemsiz */ }
+if (hot && typeof hot.ready === 'function') hot.ready(basla); else basla((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
