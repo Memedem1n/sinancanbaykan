@@ -2022,7 +2022,7 @@ function dlgMod() {
   if (SNAP) return yerlestir(dlgIc,
     h('div', { class: 'dl-h' }, h('div', { class: 'dl-t' }, h('h2', { id: 'dlg-baslik' }, 'Salt okunur kopya'), h('p', null, 'Veriler ' + (snapZaman() || '—') + ' itibarıyla.')), kapatDugme()),
     h('div', { class: 'dl-b' },
-      h('p', { style: 'margin:4px 0 0' }, 'Bu sayfa, ziyaret takibinin belirli aralıklarla yenilenen bir kopyasıdır: planı, görülen hekimleri ve özeti gösterir, hiçbir şey değiştirilemez. Son yenilemeden sonra yapılan işaretlemeler bir sonraki yenilemede görünür.'),
+      h('p', { style: 'margin:4px 0 0' }, 'Bu sayfa, ziyaret takibinin yukarıdaki andaki kopyasıdır: planı, görülen hekimleri ve özeti gösterir, hiçbir şey değiştirilemez. Sonradan yapılan işaretlemeler kopya yenilenince görünür.'),
       SNAP.yenileme ? h('p', { class: 'hint' }, SNAP.yenileme) : null,
       h('div', { class: 'dl-act' }, h('button', { type: 'button', class: 'btn pri', onclick: dlgKapat }, 'Tamam'))));
   yerlestir(dlgIc,
